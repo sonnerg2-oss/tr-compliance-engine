@@ -24,7 +24,7 @@ fn main() {
     ];
 
     let mut sitemap = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
-    sitemap.push_str("  <url><loc>https://tr-compliance-engine.github.io/</loc><priority>1.0</priority></url>\n");
+    sitemap.push_str("  <url><loc>https://mevzuattakvimi.sodonetwork.com/</loc><priority>1.0</priority></url>\n");
 
     for (slug, name) in sectors {
         let sector_dir = format!("public/sektor/{}", slug);
@@ -53,13 +53,13 @@ fn main() {
 
         fs::write(format!("{}/index.html", sector_dir), page_html).unwrap();
         sitemap.push_str(&format!(
-            "  <url><loc>https://tr-compliance-engine.github.io/sektor/{}/</loc><priority>0.8</priority></url>\n",
+            "  <url><loc>https://mevzuattakvimi.sodonetwork.com/sektor/{}/</loc><priority>0.8</priority></url>\n",
             slug
         ));
     }
 
     sitemap.push_str("</urlset>\n");
     fs::write("public/sitemap.xml", sitemap).unwrap();
-    fs::write("public/robots.txt", "User-agent: *\nAllow: /\nSitemap: https://tr-compliance-engine.github.io/sitemap.xml\n").unwrap();
+    fs::write("public/robots.txt", "User-agent: *\nAllow: /\nSitemap: https://mevzuattakvimi.sodonetwork.com/sitemap.xml\n").unwrap();
     println!("SEO sayfalari ve sitemap.xml basariyla uretildi.");
 }
