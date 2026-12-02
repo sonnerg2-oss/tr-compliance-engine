@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>TR Sektörel Mevzuat & Resmi Yükümlülük Kontrol Paneli (2026–2125)</title>
   <meta name="description" content="Şahıs, Limited ve Anonim şirketler için sektöre özel 99 yıllık resmi evrak, vergi, SGK ve bakanlık yükümlülükleri kontrol paneli ve Google Takvim entegrasyonu." />
   <script type="application/ld+json">
@@ -467,9 +470,10 @@
 
     async function loadExternalRules() {
       try {
+        const cacheBuster = `?v=${Date.now()}`;
         const [rulesRes, holidaysRes] = await Promise.all([
-          fetch('./data/rules.json'),
-          fetch('./data/holidays.json')
+          fetch(`./data/rules.json${cacheBuster}`),
+          fetch(`./data/holidays.json${cacheBuster}`)
         ]);
         rules = await rulesRes.json();
         const hList = await holidaysRes.json();
@@ -477,7 +481,7 @@
       } catch (e) {
         console.warn("Holidays verisi yüklenemedi, varsayılan hafta sonu modunda devam ediliyor", e);
         if (!rules.length) {
-          const res = await fetch('./data/rules.json');
+          const res = await fetch(`./data/rules.json?v=${Date.now()}`);
           rules = await res.json();
         }
       }
