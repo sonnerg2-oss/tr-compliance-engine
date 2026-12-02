@@ -59,5 +59,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: './public'
+      - name: Bekle (API Sync)
+        run: sleep 3
       - id: deployment
         uses: actions/deploy-pages@v4
