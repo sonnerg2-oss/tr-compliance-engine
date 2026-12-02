@@ -128,6 +128,11 @@
       <button class="sector-pill" onclick="selectSector('uretim', this)">🏭 Sanayi ve Üretim</button>
       <button class="sector-pill" onclick="selectSector('insaat', this)">🏗️ İnşaat ve Taahhüt</button>
       <button class="sector-pill" onclick="selectSector('gida', this)">🍽️ Gıda ve Tarım</button>
+      <button class="sector-pill" onclick="selectSector('saglik', this)">🏥 Sağlık ve Medikal</button>
+      <button class="sector-pill" onclick="selectSector('lojistik', this)">🚚 Lojistik ve Taşıma</button>
+      <button class="sector-pill" onclick="selectSector('turizm', this)">🏨 Turizm ve Konaklama</button>
+      <button class="sector-pill" onclick="selectSector('danismanlik', this)">💼 Mali Müşavirlik & Finans</button>
+      <button class="sector-pill" onclick="selectSector('otomotiv', this)">🚗 Otomotiv & Galeri</button>
     </div>
     <div class="controls">
       <div class="ctrl-group">
@@ -381,6 +386,76 @@
         "deadline_day": 31,
         "shift_on_holiday": true,
         "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null }
+      },
+      {
+        "id": "saglik-uts-its-bildirimi",
+        "title": "ÜTS / İTS Stok ve Ürün Takip Bildirimi",
+        "institution": "TİTCK / Sağlık Bakanlığı",
+        "portal_url": "https://uts.saglik.gov.tr",
+        "legal_basis": "7223 Sayılı Ürün Güvenliği ve Teknik Düzenlemeler Kanunu",
+        "description": "Sağlık ve medikal işletmelerinin Ürün Takip Sistemi (ÜTS) ve İlaç Takip Sistemi (İTS) stok doğrulama bildirimi.",
+        "penalty_risk": "İdari Para Cezası ve Üst Limit Ruhsat Askısı",
+        "frequency": "quarterly",
+        "target_months": [3, 6, 9, 12],
+        "deadline_day": 30,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["saglik"] }
+      },
+      {
+        "id": "lojistik-u-etds-bildirimi",
+        "title": "U-ETDS Lojistik ve Taşımacılık Veri Bildirimi",
+        "institution": "T.C. Ulaştırma ve Altyapı Bakanlığı",
+        "portal_url": "https://uetds.uab.gov.tr",
+        "legal_basis": "Karayolu Taşıma Yönetmeliği Md. 40",
+        "description": "Karayolu eşya ve yolcu taşımacılığı yapan işletmelerin sefer ve yük verilerinin U-ETDS sistemine bildirimi.",
+        "penalty_risk": "Uyarma Cezası ve Yetki Belgesi İptal Riski",
+        "frequency": "monthly",
+        "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "deadline_day": 25,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["lojistik"] }
+      },
+      {
+        "id": "turizm-konaklama-vergisi",
+        "title": "Konaklama Vergisi ve TGA Payı Beyannamesi",
+        "institution": "Gelir İdaresi Başkanlığı (GİB) & TGA",
+        "portal_url": "https://dijital.gib.gov.tr",
+        "legal_basis": "7194 Sayılı Kanun Md. 34 & 7183 Sayılı TGA Kanunu",
+        "description": "Otel, motel, tatil köyü ve konaklama tesislerinin aylık konaklama vergisi ve TGA turizm payı beyanı.",
+        "penalty_risk": "Vergi Ziyaı ve Gecikme Zammı",
+        "frequency": "monthly",
+        "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "deadline_day": 26,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["turizm"] }
+      },
+      {
+        "id": "danismanlik-e-defter-berat",
+        "title": "E-Defter Berat Yükleme ve Zaman Damgası Kontrolü",
+        "institution": "Gelir İdaresi Başkanlığı (GİB)",
+        "portal_url": "https://edefter.gov.tr",
+        "legal_basis": "VUK Genel Tebliği Sıra No: 509 & 421",
+        "description": "E-Defter mükelleflerinin aylık veya 3 aylık yevmiye ve kebir defteri beratlarının GİB sistemine yüklenmesi.",
+        "penalty_risk": "Özel Usulsüzlük Cezası ve Defter Geçersizliği",
+        "frequency": "monthly",
+        "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "deadline_day": 30,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["danismanlik"] }
+      },
+      {
+        "id": "otomotiv-yetki-belgesi-kontrol",
+        "title": "İkinci El Motorlu Taşıt Ticareti Yetki Belgesi Kontrolü",
+        "institution": "T.C. Ticaret Bakanlığı (İETTS)",
+        "portal_url": "https://ietts.ticaret.gov.tr",
+        "legal_basis": "İkinci El Motorlu Kara Taşıtlarının Ticareti Hakkında Yönetmelik",
+        "description": "Otomotiv alım-satım galerilerinin İETTS yetki belgesi, mesleki yeterlilik ve stok kontrolü.",
+        "penalty_risk": "İdari Para Cezası ve İlan Verme Engeli",
+        "frequency": "yearly",
+        "target_months": [6],
+        "deadline_day": 30,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["otomotiv"] }
       }
     ];
 

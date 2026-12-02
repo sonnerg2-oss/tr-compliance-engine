@@ -21,6 +21,11 @@ fn main() {
         ("uretim", "Sanayi ve Uretim Sektoru"),
         ("insaat", "Insaat ve Taahhut Sektoru"),
         ("gida", "Gida ve Tarim Sektoru"),
+        ("saglik", "Saglik ve Medikal Sektoru"),
+        ("lojistik", "Lojistik ve Tasimacilik Sektoru"),
+        ("turizm", "Turizm ve Konaklama Sektoru"),
+        ("danismanlik", "Mali Musavirlik ve Finans Sektoru"),
+        ("otomotiv", "Otomotiv ve Galeri Sektoru"),
     ];
 
     let mut sitemap = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
