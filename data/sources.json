@@ -18,8 +18,8 @@
     { "id": "icu-calendar-engine", "name": "Unicode CLDR 99 Yıllık Takvim Motoru", "tier": "internal_algorithm", "type": "rust_crate", "url": "crate://icu_calendar/1.5", "can_modify_deadlines": true }
   ],
   "trigger_keywords": {
-    "deadline_extension": ["süre uzatıldı", "süresi uzatılmıştır", "beyanname verme süresi", "ödeme süresi uzatıldı"],
-    "administrative_holiday": ["idari izin", "idari tatil", "9 gün tatil"],
-    "regulatory_change": ["yeniden değerleme oranı", "vergi usul kanunu genel tebliği", "e-defter berat", "yıllık işletme cetveli"]
+    "deadline_extension": ["süre uzatıldı", "süresi uzatılmıştır", "beyanname verme süresi", "ödeme süresi uzatıldı", "beyanname süresi", "verilme süresi"],
+    "administrative_holiday": ["idari izin", "idari tatil", "9 gün tatil", "bayram tatili", "resmi tatil ilan"],
+    "regulatory_change": ["yeniden değerleme oranı", "vergi usul kanunu genel tebliği", "e-defter berat", "yıllık işletme cetveli", "konaklama vergisi", "u-etds", "ürün takip sistemi", "turizm payı"]
   }
 }
