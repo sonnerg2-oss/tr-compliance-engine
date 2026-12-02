@@ -486,15 +486,20 @@
           fetch(`./data/rules.json${cacheBuster}`),
           fetch(`./data/holidays.json${cacheBuster}`)
         ]);
-        rules = await rulesRes.json();
-        const hList = await holidaysRes.json();
-        holidaysSet = new Set(hList);
-      } catch (e) {
-        console.warn("Holidays verisi yüklenemedi, varsayılan hafta sonu modunda devam ediliyor", e);
-        if (!rules.length) {
-          const res = await fetch(`./data/rules.json?v=${Date.now()}`);
-          rules = await res.json();
+        if (rulesRes.ok) {
+          const fetched = await rulesRes.json();
+          if (Array.isArray(fetched) && fetched.length > 0) {
+            rules = fetched;
+          }
         }
+        if (holidaysRes.ok) {
+          const hList = await holidaysRes.json();
+          if (Array.isArray(hList)) {
+            holidaysSet = new Set(hList);
+          }
+        }
+      } catch (e) {
+        console.warn("Harici veri yüklenemedi, yerel varsayılan demo verisiyle devam ediliyor", e);
       }
       render();
     }
@@ -566,6 +571,17 @@
       document.getElementById('summaryCount').textContent = `${renderedTasks.length} Resmi Yükümlülük ve Kontrol Kalemi`;
       document.getElementById('progressText').textContent = `%${pct} (${doneCount}/${renderedTasks.length})`;
       document.getElementById('progressFill').style.width = `${pct}%`;
+
+      if (!renderedTasks.length) {
+        document.getElementById('taskGrid').innerHTML = `
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:2.5rem 1.5rem; text-align:center; color:var(--muted);">
+            <div style="font-size:2rem; margin-bottom:0.5rem;">🔍</div>
+            <strong style="font-size:1.05rem; color:var(--text); display:block; margin-bottom:0.3rem;">Aradığınız Kriterlere Uygun Yükümlülük Bulunamadı</strong>
+            <span>Lütfen arama terimini temizleyiniz veya farklı bir şirket türü / sektör seçiniz.</span>
+          </div>
+        `;
+        return;
+      }
 
       document.getElementById('taskGrid').innerHTML = renderedTasks.map(t => {
         const isDone = completedSet.has(t.uid);
