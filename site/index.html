@@ -537,18 +537,29 @@
     }
 
     function render() {
-      const year = parseInt(document.getElementById('year').value, 10) || 2026;
-      const cType = document.getElementById('companyType').value;
-      const query = document.getElementById('searchInput').value.toLowerCase();
+      const yearEl = document.getElementById('year');
+      const cTypeEl = document.getElementById('companyType');
+      const searchEl = document.getElementById('searchInput');
+
+      const year = yearEl ? (parseInt(yearEl.value, 10) || 2026) : 2026;
+      const cType = cTypeEl ? cTypeEl.value : 'ltd';
+      const query = searchEl ? searchEl.value.toLowerCase().trim() : '';
 
       renderedTasks = [];
+      if (!Array.isArray(rules) || !rules.length) {
+        rules = EMBEDDED_DEMO_RULES;
+      }
+
       rules.forEach(r => {
+        if (!r.filters || !r.filters.company_types || !Array.isArray(r.filters.company_types)) return;
         if (!r.filters.company_types.includes(cType)) return;
-        if (r.filters.sectors && !r.filters.sectors.includes(selectedSector)) return;
+        if (r.filters.sectors && Array.isArray(r.filters.sectors) && !r.filters.sectors.includes(selectedSector)) return;
+
+        if (!Array.isArray(r.target_months)) return;
 
         r.target_months.forEach(m => {
           const maxD = new Date(year, m, 0).getDate();
-          const day = Math.min(r.deadline_day, maxD);
+          const day = Math.min(r.deadline_day || 30, maxD);
           const orig = `${year}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
           const due = r.shift_on_holiday ? shiftBusinessDay(orig) : orig;
           const uid = `${r.id}-${due}`;
@@ -568,12 +579,19 @@
       const doneCount = renderedTasks.filter(t => completedSet.has(t.uid)).length;
       const pct = renderedTasks.length ? Math.round((doneCount / renderedTasks.length) * 100) : 0;
 
-      document.getElementById('summaryCount').textContent = `${renderedTasks.length} Resmi Yükümlülük ve Kontrol Kalemi`;
-      document.getElementById('progressText').textContent = `%${pct} (${doneCount}/${renderedTasks.length})`;
-      document.getElementById('progressFill').style.width = `${pct}%`;
+      const summaryCountEl = document.getElementById('summaryCount');
+      const progressTextEl = document.getElementById('progressText');
+      const progressFillEl = document.getElementById('progressFill');
+      const taskGridEl = document.getElementById('taskGrid');
+
+      if (summaryCountEl) summaryCountEl.textContent = `${renderedTasks.length} Resmi Yükümlülük ve Kontrol Kalemi`;
+      if (progressTextEl) progressTextEl.textContent = `%${pct} (${doneCount}/${renderedTasks.length})`;
+      if (progressFillEl) progressFillEl.style.width = `${pct}%`;
+
+      if (!taskGridEl) return;
 
       if (!renderedTasks.length) {
-        document.getElementById('taskGrid').innerHTML = `
+        taskGridEl.innerHTML = `
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:2.5rem 1.5rem; text-align:center; color:var(--muted);">
             <div style="font-size:2rem; margin-bottom:0.5rem;">🔍</div>
             <strong style="font-size:1.05rem; color:var(--text); display:block; margin-bottom:0.3rem;">Aradığınız Kriterlere Uygun Yükümlülük Bulunamadı</strong>
@@ -583,7 +601,7 @@
         return;
       }
 
-      document.getElementById('taskGrid').innerHTML = renderedTasks.map(t => {
+      taskGridEl.innerHTML = renderedTasks.map(t => {
         const isDone = completedSet.has(t.uid);
         return `
           <div class="task-row ${isDone ? 'done' : ''}">
@@ -616,7 +634,7 @@
       let ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TR Uyum Paneli//TR\r\n";
       renderedTasks.forEach(t => {
         const dt = t.due.replace(/-/g, '');
-        ics += `BEGIN:VEVENT\r\nUID:${t.uid}@truyum\r\nDTSTART;VALUE=DATE:${dt}\r\nSUMMARY:[Resmi] ${t.title}\r\nDESCRIPTION:${t.description} | Dayanak: ${t.legal_basis} | Portal: ${t.portal_url}\r\nEND:VEVENT\r\n";
+        ics += `BEGIN:VEVENT\r\nUID:${t.uid}@truyum\r\nDTSTART;VALUE=DATE:${dt}\r\nSUMMARY:[Resmi] ${t.title}\r\nDESCRIPTION:${t.description} | Dayanak: ${t.legal_basis} | Portal: ${t.portal_url}\r\nEND:VEVENT\r\n`;
       });
       ics += "END:VCALENDAR\r\n";
       const a = document.createElement('a');
@@ -644,13 +662,20 @@
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      const year = document.getElementById('year').value || '2026';
+      const year = document.getElementById('year') ? document.getElementById('year').value : '2026';
       a.download = `mevzuat-takvimi-${selectedSector}-${year}.csv`;
       a.click();
     }
 
-    render();
-    loadExternalRules();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        render();
+        loadExternalRules();
+      });
+    } else {
+      render();
+      loadExternalRules();
+    }
   </script>
 </body>
 </html>
