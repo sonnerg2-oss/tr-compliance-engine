@@ -482,17 +482,19 @@
     async function loadExternalRules() {
       try {
         const cacheBuster = `?v=${Date.now()}`;
+        const loc = window.location;
+        const baseUrl = loc.origin + loc.pathname.substring(0, loc.pathname.lastIndexOf('/') + 1);
         const [rulesRes, holidaysRes] = await Promise.all([
-          fetch(`./data/rules.json${cacheBuster}`),
-          fetch(`./data/holidays.json${cacheBuster}`)
+          fetch(`${baseUrl}data/rules.json${cacheBuster}`),
+          fetch(`${baseUrl}data/holidays.json${cacheBuster}`)
         ]);
-        if (rulesRes.ok) {
+        if (rulesRes && rulesRes.ok) {
           const fetched = await rulesRes.json();
           if (Array.isArray(fetched) && fetched.length > 0) {
             rules = fetched;
           }
         }
-        if (holidaysRes.ok) {
+        if (holidaysRes && holidaysRes.ok) {
           const hList = await holidaysRes.json();
           if (Array.isArray(hList)) {
             holidaysSet = new Set(hList);
@@ -639,7 +641,8 @@
       ics += "END:VCALENDAR\r\n";
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-      a.download = `tr-mevzuat-${selectedSector}-${document.getElementById('year').value}.ics`;
+      const year = document.getElementById('year') ? document.getElementById('year').value : '2026';
+      a.download = `tr-mevzuat-${selectedSector}-${year}.ics`;
       a.click();
     }
 
