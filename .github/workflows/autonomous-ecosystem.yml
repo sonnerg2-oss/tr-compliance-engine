@@ -1,0 +1,62 @@
+name: Otonom Kur-Unut Ekosistemi (Tarama, Dogrulama, SEO ve Yayin)
+
+on:
+  schedule:
+    - cron: '0 0,12 * * *'
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  pages: write
+  id-token: write
+
+jobs:
+  autonomous-watch:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: 14 Kaynagi Tara
+        run: cargo run --release --bin watcher
+      - name: Degisiklik Varsa Otomatik PR Ac
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "chore(auto): resmi kaynak tarama raporu guncellendi"
+          title: "[Otonom Sistem] Yeni Mevzuat / Takvim Guncellemesi"
+          body-path: PR_REPORT.md
+          branch: bot/autonomous-sync
+          delete-branch: true
+
+  quality-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: 99 Yillik Takvim ve Sema Testleri
+        run: cargo test --release
+
+  build-and-deploy:
+    needs: quality-guard
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: SEO Sayfalari ve Siteyi Hazirla
+        run: |
+          mkdir -p public/data
+          cp site/index.html public/index.html
+          cp data/*.json public/data/
+          cargo run --release --bin seo_builder
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: './public'
+      - id: deployment
+        uses: actions/deploy-pages@v4

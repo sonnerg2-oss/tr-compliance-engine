@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "last_updated": "2026-12-02",
+  "sources": [
+    { "id": "resmi-gazete", "name": "T.C. Resmî Gazete", "tier": "official", "type": "html_index", "url": "https://www.resmigazete.gov.tr", "can_modify_deadlines": true },
+    { "id": "gib-vergi-takvimi", "name": "GİB Vergi Takvimi", "tier": "official", "type": "html_scraper", "url": "https://dijital.gib.gov.tr/duyurular", "fallback_url": "https://gib.gov.tr/vergi-takvimi", "can_modify_deadlines": true },
+    { "id": "sgk-duyurular", "name": "SGK RSS & Duyurular", "tier": "official", "type": "rss", "url": "https://www.sgk.gov.tr/rss", "fallback_url": "https://www.sgk.gov.tr/duyuru", "can_modify_deadlines": true },
+    { "id": "ticaret-bakanligi", "name": "Ticaret Bakanlığı (MERSİS & ETBİS)", "tier": "official", "type": "html_scraper", "url": "https://mersis.ticaret.gov.tr", "can_modify_deadlines": true },
+    { "id": "sanayi-bakanligi", "name": "Sanayi ve Teknoloji Bakanlığı", "tier": "official", "type": "html_scraper", "url": "https://sanayisicil.sanayi.gov.tr", "can_modify_deadlines": true },
+    { "id": "csgb-kvkk", "name": "ÇSGB (İSG-KATİP) & KVKK (VERBİS)", "tier": "official", "type": "html_scraper", "url": "https://www.kvkk.gov.tr/Icerik/4182/Duyurular", "can_modify_deadlines": true },
+    { "id": "turmob-sirkuler", "name": "TÜRMOB Mevzuat Sirküleri", "tier": "semi_official", "type": "html_scraper", "url": "https://www.turmob.org.tr/sirkuler", "can_modify_deadlines": false },
+    { "id": "tobb-odalar", "name": "TOBB Duyurular", "tier": "semi_official", "type": "html_scraper", "url": "https://www.tobb.org.tr/Sayfalar/Duyurular.php", "can_modify_deadlines": false },
+    { "id": "ismmmo-mevzuat", "name": "İSMMMO Mevzuat", "tier": "semi_official", "type": "html_scraper", "url": "https://www.ismmmo.org.tr/Mevzuat", "can_modify_deadlines": false },
+    { "id": "aa-ekonomi", "name": "Anadolu Ajansı Ekonomi RSS", "tier": "early_warning", "type": "rss", "url": "https://www.aa.com.tr/tr/rss/default?cat=ekonomi", "can_modify_deadlines": false },
+    { "id": "ekonomim-rss", "name": "Ekonomim RSS", "tier": "early_warning", "type": "rss", "url": "https://www.ekonomim.com/rss", "can_modify_deadlines": false },
+    { "id": "bloomberght-rss", "name": "Bloomberg HT RSS", "tier": "early_warning", "type": "rss", "url": "https://www.bloomberght.com/rss", "can_modify_deadlines": false },
+    { "id": "trthaber-rss", "name": "TRT Haber Ekonomi RSS", "tier": "early_warning", "type": "rss", "url": "https://www.trthaber.com/ekonomi_articles.rss", "can_modify_deadlines": false },
+    { "id": "icu-calendar-engine", "name": "Unicode CLDR 99 Yıllık Takvim Motoru", "tier": "internal_algorithm", "type": "rust_crate", "url": "crate://icu_calendar/1.5", "can_modify_deadlines": true }
+  ],
+  "trigger_keywords": {
+    "deadline_extension": ["süre uzatıldı", "süresi uzatılmıştır", "beyanname verme süresi", "ödeme süresi uzatıldı"],
+    "administrative_holiday": ["idari izin", "idari tatil", "9 gün tatil"],
+    "regulatory_change": ["yeniden değerleme oranı", "vergi usul kanunu genel tebliği", "e-defter berat", "yıllık işletme cetveli"]
+  }
+}

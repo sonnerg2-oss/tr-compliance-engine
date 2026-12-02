@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TR Sektörel Mevzuat & Resmi Yükümlülük Kontrol Paneli (2026–2125)</title>
+  <meta name="description" content="Şahıs, Limited ve Anonim şirketler için sektöre özel 99 yıllık resmi evrak, vergi, SGK ve bakanlık yükümlülükleri kontrol paneli ve Google Takvim entegrasyonu." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "TR Sektörel Mevzuat ve Resmi Evrak Takvimi",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" }
+  }
+  </script>
+  <style>
+    :root { --bg: #f8fafc; --surface: #ffffff; --border: #e2e8f0; --text: #0f172a; --muted: #64748b; --primary: #1e40af; --accent: #059669; --warn-bg: #fef3c7; --warn-text: #92400e; --sector-bg: #ede9fe; --sector-text: #5b21b6; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.5; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; position: sticky; top: 0; z-index: 10; }
+    .nav-wrap { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .logo-area { display: flex; align-items: center; gap: 0.75rem; }
+    .logo-box { background: var(--primary); color: #fff; font-weight: 800; padding: 0.45rem 0.7rem; border-radius: 8px; }
+    .live-status { font-size: 0.78rem; background: #dcfce7; color: #166534; padding: 0.25rem 0.65rem; border-radius: 99px; font-weight: 600; }
+    main { max-width: 1120px; margin: 1.75rem auto; padding: 0 1.25rem; }
+    .sector-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .sector-pill { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 0.55rem 1rem; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .sector-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .controls { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .ctrl-group label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 0.3rem; }
+    select, input { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; }
+    .summary-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.5rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .progress-wrap { flex: 1; min-width: 240px; }
+    .progress-bg { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 0.4rem; }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
+    .task-grid { display: flex; flex-direction: column; gap: 0.85rem; }
+    .task-row { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: start; }
+    .task-row.done { opacity: 0.65; background: #f1f5f9; }
+    .task-row.done h3 { text-decoration: line-through; }
+    .check-box { width: 20px; height: 20px; margin-top: 0.2rem; cursor: pointer; accent-color: var(--accent); }
+    .badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+    .badge { font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 6px; background: #f1f5f9; color: #334155; }
+    .badge.sector-only { background: var(--sector-bg); color: var(--sector-text); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-text); }
+    .task-body h3 { margin: 0 0 0.3rem 0; font-size: 1.02rem; }
+    .task-desc { margin: 0 0 0.6rem 0; font-size: 0.88rem; color: var(--muted); }
+    .legal-line { font-size: 0.8rem; color: #475569; display: flex; gap: 1rem; flex-wrap: wrap; }
+    .legal-line a { color: var(--primary); font-weight: 600; text-decoration: none; }
+    .date-col { text-align: right; min-width: 150px; }
+    .due-date { display: inline-block; font-weight: 700; font-size: 0.92rem; padding: 0.35rem 0.75rem; border-radius: 8px; background: #e0f2fe; color: #0369a1; }
+    .due-date.shifted { background: var(--warn-bg); color: var(--warn-text); }
+    .btn-export { background: var(--accent); color: #fff; border: none; padding: 0.65rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    footer { max-width: 1120px; margin: 2.5rem auto; padding: 1rem 1.25rem; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="logo-area">
+        <div class="logo-box">TR-UYUM</div>
+        <div>
+          <strong>Sektörel Mevzuat & Resmi Evrak Kontrol Paneli</strong>
+          <div style="font-size:0.78rem; color:var(--muted);">14 Resmi Kaynak • 99 Yıllık Takvim Motoru</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.75rem;">
+        <span class="live-status">● Otonom Tarayıcı Aktif</span>
+        <button class="btn-export" onclick="exportICS()">📅 Google Takvime Aktar (.ics)</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="sector-pills">
+      <button class="sector-pill active" onclick="selectSector('hizmet', this)">💻 Hizmet / Yazılım</button>
+      <button class="sector-pill" onclick="selectSector('eticaret', this)">🛒 E-Ticaret</button>
+      <button class="sector-pill" onclick="selectSector('uretim', this)">🏭 Sanayi ve Üretim</button>
+      <button class="sector-pill" onclick="selectSector('insaat', this)">🏗️ İnşaat ve Taahhüt</button>
+      <button class="sector-pill" onclick="selectSector('gida', this)">🍽️ Gıda ve Tarım</button>
+    </div>
+    <div class="controls">
+      <div class="ctrl-group">
+        <label>Şirket Türü</label>
+        <select id="companyType" onchange="render()">
+          <option value="sahis">Şahıs İşletmesi / Serbest Meslek</option>
+          <option value="ltd" selected>Limited Şirket (Ltd. Şti.)</option>
+          <option value="as">Anonim Şirket (A.Ş.)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label>Takvim Yılı (2026–2125)</label>
+        <input type="number" id="year" value="2026" min="2026" max="2125" onchange="render()" />
+      </div>
+      <div class="ctrl-group">
+        <label>Evrak / Kurum Ara</label>
+        <input type="text" id="searchInput" placeholder="Örn: KDV, Sanayi Sicil, ETBİS..." oninput="render()" />
+      </div>
+    </div>
+    <div class="summary-bar">
+      <div>
+        <strong id="summaryCount">0 Yükümlülük Listeleniyor</strong>
+        <div style="font-size:0.82rem; color:var(--muted);">Seçili alana özel denetim ve beyan kuralları aktif.</div>
+      </div>
+      <div class="progress-wrap">
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:600;">
+          <span>Yıllık Uyum Kontrol İlerlemesi</span>
+          <span id="progressText">%0 (0/0)</span>
+        </div>
+        <div class="progress-bg"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+    <div class="task-grid" id="taskGrid"></div>
+  </main>
+  <footer>
+    <strong>Yasal Bilgilendirme:</strong> Bu platform açık kaynaklı bir bilgilendirme ve hatırlatma servisidir. Resmi beyanname ve bildirim süreleri için ilgili devlet portallarını ve mali müşavirinizi esas alınız.
+  </footer>
+  <script>
+    let rules = [];
+    let selectedSector = 'hizmet';
+    let renderedTasks = [];
+    let completedSet = new Set(JSON.parse(localStorage.getItem('tr_uyum_done') || '[]'));
+
+    async function loadExternalRules() {
+      const res = await fetch('./data/rules.json');
+      rules = await res.json();
+      render();
+    }
+
+    function selectSector(sector, btn) {
+      selectedSector = sector;
+      document.querySelectorAll('.sector-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function shiftWeekend(isoDate) {
+      const d = new Date(isoDate + 'T00:00:00');
+      while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+      return d.toISOString().split('T')[0];
+    }
+
+    function toggleTask(uid) {
+      if (completedSet.has(uid)) completedSet.delete(uid);
+      else completedSet.add(uid);
+      localStorage.setItem('tr_uyum_done', JSON.stringify([...completedSet]));
+      render();
+    }
+
+    function render() {
+      const year = parseInt(document.getElementById('year').value, 10) || 2026;
+      const cType = document.getElementById('companyType').value;
+      const query = document.getElementById('searchInput').value.toLowerCase();
+
+      renderedTasks = [];
+      rules.forEach(r => {
+        if (!r.filters.company_types.includes(cType)) return;
+        if (r.filters.sectors && !r.filters.sectors.includes(selectedSector)) return;
+
+        r.target_months.forEach(m => {
+          const maxD = new Date(year, m, 0).getDate();
+          const day = Math.min(r.deadline_day, maxD);
+          const orig = `${year}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+          const due = r.shift_on_holiday ? shiftWeekend(orig) : orig;
+          const uid = `${r.id}-${due}`;
+
+          if (query && !`${r.title} ${r.institution} ${r.description || ''}`.toLowerCase().includes(query)) return;
+
+          renderedTasks.push({
+            uid, title: r.title, institution: r.institution, portal_url: r.portal_url,
+            legal_basis: r.legal_basis || 'İlgili Mevzuat', description: r.description || '',
+            penalty_risk: r.penalty_risk || 'Yasal Yaptırım',
+            isSectorSpecific: Boolean(r.filters.sectors), orig, due, shifted: orig !== due
+          });
+        });
+      });
+
+      renderedTasks.sort((a, b) => a.due.localeCompare(b.due));
+      const doneCount = renderedTasks.filter(t => completedSet.has(t.uid)).length;
+      const pct = renderedTasks.length ? Math.round((doneCount / renderedTasks.length) * 100) : 0;
+
+      document.getElementById('summaryCount').textContent = `${renderedTasks.length} Resmi Yükümlülük ve Kontrol Kalemi`;
+      document.getElementById('progressText').textContent = `%${pct} (${doneCount}/${renderedTasks.length})`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      document.getElementById('taskGrid').innerHTML = renderedTasks.map(t => {
+        const isDone = completedSet.has(t.uid);
+        return `
+          <div class="task-row ${isDone ? 'done' : ''}">
+            <input type="checkbox" class="check-box" ${isDone ? 'checked' : ''} onchange="toggleTask('${t.uid}')" />
+            <div class="task-body">
+              <div class="badges">
+                <span class="badge">${t.institution}</span>
+                ${t.isSectorSpecific ? '<span class="badge sector-only">★ Sektöre Özel Zorunluluk</span>' : ''}
+                ${t.shifted ? '<span class="badge warn">Hafta Sonu Kaydırmalı</span>' : ''}
+              </div>
+              <h3>${t.title}</h3>
+              <p class="task-desc">${t.description}</p>
+              <div class="legal-line">
+                <span><strong>Dayanak:</strong> ${t.legal_basis}</span>
+                <span><strong>Risk:</strong> ${t.penalty_risk}</span>
+                <a href="${t.portal_url}" target="_blank" rel="noopener">Resmi Başvuru Ekranı ↗</a>
+              </div>
+            </div>
+            <div class="date-col">
+              <span class="due-date ${t.shifted ? 'shifted' : ''}">${t.due}</span>
+              ${t.shifted ? `<div style="font-size:0.75rem; color:var(--warn-text); margin-top:0.25rem;">Aslı: ${t.orig}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportICS() {
+      if (!renderedTasks.length) return;
+      let ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TR Uyum Paneli//TR\r\n";
+      renderedTasks.forEach(t => {
+        const dt = t.due.replace(/-/g, '');
+        ics += `BEGIN:VEVENT\r\nUID:${t.uid}@truyum\r\nDTSTART;VALUE=DATE:${dt}\r\nSUMMARY:[Resmi] ${t.title}\r\nDESCRIPTION:${t.description} | Dayanak: ${t.legal_basis} | Portal: ${t.portal_url}\r\nEND:VEVENT\r\n`;
+      });
+      ics += "END:VCALENDAR\r\n";
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+      a.download = `tr-mevzuat-${selectedSector}-${document.getElementById('year').value}.ics`;
+      a.click();
+    }
+
+    loadExternalRules();
+  </script>
+</body>
+</html>

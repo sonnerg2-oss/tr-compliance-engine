@@ -1,0 +1,20 @@
+name: Idari Izin / Ozel Sure Uzatimi Ekle
+description: Kod yazmadan takvime resmi idari izin veya istisna tarihi eklemek icin kullanin.
+title: "[Idari Izin] "
+labels: ["moderator-action"]
+body:
+  - type: input
+    id: holiday_date
+    attributes:
+      label: Tatil / Idari Izin Tarihi
+      description: YYYY-AA-GG formatinda tarihi giriniz (Ornek 2026-06-05)
+      placeholder: "2026-06-05"
+    validations:
+      required: true
+  - type: textarea
+    id: official_note
+    attributes:
+      label: Resmi Karar / Kaynak Aciklamasi
+      placeholder: "Cumhurbaskanligi Idari Izin Karari geregi..."
+    validations:
+      required: true

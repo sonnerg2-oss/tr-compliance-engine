@@ -1,0 +1,22 @@
+[package]
+name = "tr-compliance-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Turkiye resmi evrak, vergi, SGK ve sektorel yukumlulukler icin 99 yillik otonom takvim ve uyum motoru"
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.0", features = ["full"] }
+reqwest = { version = "0.12", features = ["rustls-tls"] }
+scraper = "0.20"
+icu_calendar = "1.5"
+
+[[bin]]
+name = "watcher"
+path = "src/bin/watcher.rs"
+
+[[bin]]
+name = "seo_builder"
+path = "src/bin/seo_builder.rs"
