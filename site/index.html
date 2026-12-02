@@ -57,7 +57,9 @@
     .date-col { text-align: right; min-width: 140px; }
     .due-date { display: inline-block; font-weight: 700; font-size: 0.92rem; padding: 0.35rem 0.75rem; border-radius: 8px; background: #e0f2fe; color: #0369a1; white-space: nowrap; }
     .due-date.shifted { background: var(--warn-bg); color: var(--warn-text); }
-    .btn-export { background: var(--accent); color: #fff; border: none; padding: 0.65rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; -webkit-appearance: none; }
+    .btn-export { background: var(--accent); color: #fff; border: none; padding: 0.65rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 0.35rem; }
+    .btn-excel { background: #0284c7; }
+    .btn-excel:hover { background: #0369a1; }
     .btn-export:active { opacity: 0.85; }
     footer { max-width: 1120px; margin: 2rem auto; padding: 1rem 1.25rem; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); }
 
@@ -65,8 +67,9 @@
     @media (max-width: 640px) {
       header { padding: 0.75rem 1rem; position: relative; } /* Non-sticky on mobile to prevent obscuring content */
       .nav-wrap { flex-direction: column; align-items: stretch; gap: 0.75rem; }
-      .nav-header-right { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 0.5rem; }
-      .btn-export { width: 100%; text-align: center; padding: 0.75rem; font-size: 0.92rem; margin-top: 0.25rem; }
+      .nav-header-right { display: flex; flex-direction: column; align-items: stretch; width: 100%; gap: 0.5rem; }
+      .export-btns-group { display: flex; flex-direction: column; width: 100%; gap: 0.5rem; }
+      .btn-export { width: 100%; justify-content: center; padding: 0.75rem; font-size: 0.92rem; }
       main { padding: 0 0.75rem; margin: 1rem auto; }
       .controls { grid-template-columns: 1fr; padding: 1rem; gap: 0.85rem; }
       .summary-bar { flex-direction: column; align-items: stretch; gap: 0.75rem; padding: 1rem; }
@@ -118,7 +121,10 @@
       </div>
       <div class="nav-header-right">
         <span class="live-status">● Otonom Tarayıcı Aktif</span>
-        <button class="btn-export" onclick="exportICS()">📅 Google Takvime Aktar (.ics)</button>
+        <div class="export-btns-group" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn-export" onclick="exportICS()">📅 Google Takvim (.ics)</button>
+          <button class="btn-export btn-excel" onclick="exportCSV()">📊 Excel / CSV İndir</button>
+        </div>
       </div>
     </div>
   </header>
@@ -594,12 +600,36 @@
       let ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TR Uyum Paneli//TR\r\n";
       renderedTasks.forEach(t => {
         const dt = t.due.replace(/-/g, '');
-        ics += `BEGIN:VEVENT\r\nUID:${t.uid}@truyum\r\nDTSTART;VALUE=DATE:${dt}\r\nSUMMARY:[Resmi] ${t.title}\r\nDESCRIPTION:${t.description} | Dayanak: ${t.legal_basis} | Portal: ${t.portal_url}\r\nEND:VEVENT\r\n`;
+        ics += `BEGIN:VEVENT\r\nUID:${t.uid}@truyum\r\nDTSTART;VALUE=DATE:${dt}\r\nSUMMARY:[Resmi] ${t.title}\r\nDESCRIPTION:${t.description} | Dayanak: ${t.legal_basis} | Portal: ${t.portal_url}\r\nEND:VEVENT\r\n";
       });
       ics += "END:VCALENDAR\r\n";
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
       a.download = `tr-mevzuat-${selectedSector}-${document.getElementById('year').value}.ics`;
+      a.click();
+    }
+
+    function exportCSV() {
+      if (!renderedTasks.length) return;
+      let csvContent = "\uFEFF";
+      csvContent += "Sıra No;Son Beyan Tarihi;Orijinal Tarih;Tatil Kaydırmalı mı;Sorumlu Kurum;Yükümlülük / Beyanname Adı;Açıklama;Kanun Dayanağı;Ceza Riski;Portal Adresi\r\n";
+
+      renderedTasks.forEach((t, idx) => {
+        const cleanTitle = `"${t.title.replace(/"/g, '""')}"`;
+        const cleanDesc = `"${t.description.replace(/"/g, '""')}"`;
+        const cleanLegal = `"${t.legal_basis.replace(/"/g, '""')}"`;
+        const cleanRisk = `"${t.penalty_risk.replace(/"/g, '""')}"`;
+        const cleanInst = `"${t.institution.replace(/"/g, '""')}"`;
+        const isShifted = t.shifted ? "Evet (Sonraki İş Günü)" : "Hayır";
+
+        csvContent += `${idx + 1};${t.due};${t.orig};${isShifted};${cleanInst};${cleanTitle};${cleanDesc};${cleanLegal};${cleanRisk};${t.portal_url}\r\n`;
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const year = document.getElementById('year').value || '2026';
+      a.download = `mevzuat-takvimi-${selectedSector}-${year}.csv`;
       a.click();
     }
 
