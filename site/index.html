@@ -72,6 +72,10 @@
     </div>
   </header>
   <main>
+    <div id="demoBanner" style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; border-radius: 10px; padding: 0.8rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+      <span>⚡ <strong>Canlı İnteraktif Demo Modu:</strong> Sayfadaki Şirket Türü, Yıl (2026–2125) ve Sektör butonlarını değiştirerek 99 yıllık takvim motorunu, arama filtresini ve iş günü kaydırmalarını anında test edebilirsiniz.</span>
+      <button style="background: transparent; border: none; font-weight: 700; color: #1e40af; cursor: pointer; font-size: 1rem;" onclick="document.getElementById('demoBanner').style.display='none'">✕</button>
+    </div>
     <div class="sector-pills">
       <button class="sector-pill active" onclick="selectSector('hizmet', this)">💻 Hizmet / Yazılım</button>
       <button class="sector-pill" onclick="selectSector('eticaret', this)">🛒 E-Ticaret</button>
@@ -116,7 +120,178 @@
     <strong>Yasal Bilgilendirme:</strong> Bu platform açık kaynaklı bir bilgilendirme ve hatırlatma servisidir. Resmi beyanname ve bildirim süreleri için ilgili devlet portallarını ve mali müşavirinizi esas alınız.
   </footer>
   <script>
-    let rules = [];
+    const EMBEDDED_DEMO_RULES = [
+      {
+        "id": "muhtasar-prim-hizmet",
+        "title": "Muhtasar ve Prim Hizmet Beyannamesi (MPHB)",
+        "institution": "GİB & SGK",
+        "portal_url": "https://dijital.gib.gov.tr",
+        "legal_basis": "193 Sayılı GVK Md. 98 & 5510 Sayılı Kanun",
+        "description": "Çalışanların sigorta primleri ile kira ve serbest meslek stopajlarının aylık beyanı ve ödemesi.",
+        "penalty_risk": "Vergi Ziyaı ve İdari Para Cezası",
+        "frequency": "monthly",
+        "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "deadline_day": 26,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null }
+      },
+      {
+        "id": "kdv-1-beyannamesi",
+        "title": "1 No.lu KDV Beyannamesi ve Ödemesi",
+        "institution": "Gelir İdaresi Başkanlığı (GİB)",
+        "portal_url": "https://dijital.gib.gov.tr",
+        "legal_basis": "3065 Sayılı KDV Kanunu Md. 41",
+        "description": "Bir önceki aya ait mal teslimi ve hizmet ifalarından doğan Katma Değer Vergisinin beyanı ve ödemesi.",
+        "penalty_risk": "Vergi Ziyaı Cezası ve Gecikme Faizi",
+        "frequency": "monthly",
+        "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "deadline_day": 28,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null }
+      },
+      {
+        "id": "sgk-prim-odemesi",
+        "title": "SGK ve Bağ-Kur Prim Ödemeleri",
+        "institution": "Sosyal Güvenlik Kurumu (SGK)",
+        "portal_url": "https://e.sgk.gov.tr",
+        "legal_basis": "5510 Sayılı Sosyal Sigortalar Kanunu Md. 88",
+        "description": "4/a çalışan primleri ve 4/b işletme sahibi Bağ-Kur primlerinin ödenmesi.",
+        "penalty_risk": "Gecikme Zammı ve Teşvik İptali",
+        "frequency": "monthly",
+        "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "deadline_day": 30,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null }
+      },
+      {
+        "id": "gecici-vergi-beyannamesi",
+        "title": "Geçici Vergi Beyannamesi ve Ödemesi",
+        "institution": "Gelir İdaresi Başkanlığı (GİB)",
+        "portal_url": "https://dijital.gib.gov.tr",
+        "legal_basis": "193 Sayılı GVK Mükerrer Md. 120",
+        "description": "Üçer aylık dönemlere ait ticari ve mesleki kazançların geçici vergi beyanı.",
+        "penalty_risk": "Vergi Ziyaı ve Gecikme Faizi",
+        "frequency": "quarterly",
+        "target_months": [2, 5, 8, 11],
+        "deadline_day": 17,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null }
+      },
+      {
+        "id": "mtv-taksitleri",
+        "title": "Motorlu Taşıtlar Vergisi (MTV) Taksiti",
+        "institution": "Gelir İdaresi Başkanlığı (GİB)",
+        "portal_url": "https://dijital.gib.gov.tr",
+        "legal_basis": "197 Sayılı MTV Kanunu Md. 9",
+        "description": "İşletme aktifine kayıtlı taşıtların Ocak ve Temmuz dönemi vergi taksitleri.",
+        "penalty_risk": "Gecikme Zammı ve Araç Muayene Engeli",
+        "frequency": "yearly",
+        "target_months": [1, 7],
+        "deadline_day": 31,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null }
+      },
+      {
+        "id": "yillik-gelir-vergisi",
+        "title": "Yıllık Gelir Vergisi Beyannamesi",
+        "institution": "Gelir İdaresi Başkanlığı (GİB)",
+        "portal_url": "https://dijital.gib.gov.tr",
+        "legal_basis": "193 Sayılı Gelir Vergisi Kanunu Md. 92",
+        "description": "Şahıs işletmeleri ve serbest meslek erbaplarının yıllık kazanç beyanı.",
+        "penalty_risk": "Özel Usulsüzlük ve Vergi Ziyaı",
+        "frequency": "yearly",
+        "target_months": [3],
+        "deadline_day": 31,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis"], "sectors": null }
+      },
+      {
+        "id": "kurumlar-vergisi",
+        "title": "Yıllık Kurumlar Vergisi Beyannamesi",
+        "institution": "Gelir İdaresi Başkanlığı (GİB)",
+        "portal_url": "https://dijital.gib.gov.tr",
+        "legal_basis": "5520 Sayılı Kurumlar Vergisi Kanunu Md. 14",
+        "description": "Limited ve Anonim şirketlerin yıllık kurum kazancı beyannamesi.",
+        "penalty_risk": "Özel Usulsüzlük ve Vergi Ziyaı",
+        "frequency": "yearly",
+        "target_months": [4],
+        "deadline_day": 30,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["ltd", "as"], "sectors": null }
+      },
+      {
+        "id": "sanayi-yillik-isletme-cetveli",
+        "title": "Yıllık İşletme Cetveli Bildirimi",
+        "institution": "Sanayi ve Teknoloji Bakanlığı",
+        "portal_url": "https://sanayisicil.sanayi.gov.tr",
+        "legal_basis": "6948 Sayılı Sanayi Sicil Kanunu Md. 5",
+        "description": "Sanayi siciline kayıtlı üretim işletmelerinin bir önceki yıla ait üretim ve kapasite bildirimi.",
+        "penalty_risk": "İdari Para Cezası",
+        "frequency": "yearly",
+        "target_months": [4],
+        "deadline_day": 30,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["uretim"] }
+      },
+      {
+        "id": "eticaret-etbis-bildirimi",
+        "title": "ETBİS Kayıt ve Faaliyet Bilgisi Kontrolü",
+        "institution": "T.C. Ticaret Bakanlığı",
+        "portal_url": "https://www.eticaret.gov.tr",
+        "legal_basis": "6563 Sayılı Elektronik Ticaret Kanunu",
+        "description": "E-ticaret faaliyetinde bulunan işletmelerin ETBİS kayıt ve bildirim kontrolü.",
+        "penalty_risk": "İdari Para Cezası",
+        "frequency": "yearly",
+        "target_months": [3],
+        "deadline_day": 31,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["eticaret"] }
+      },
+      {
+        "id": "insaat-sgk-iliskisizlik",
+        "title": "Asgari İşçilik ve SGK İlişiksizlik Kontrolü",
+        "institution": "Sosyal Güvenlik Kurumu (SGK)",
+        "portal_url": "https://e.sgk.gov.tr",
+        "legal_basis": "5510 Sayılı Kanun Md. 90",
+        "description": "İnşaat ve taahhüt işlerinde prim borcu ve asgari işçilik oranlarının periyodik kontrolü.",
+        "penalty_risk": "Teminat İadesi ve İskan Engeli",
+        "frequency": "quarterly",
+        "target_months": [3, 6, 9, 12],
+        "deadline_day": 30,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["insaat"] }
+      },
+      {
+        "id": "gida-tarim-isletme-kayit",
+        "title": "Gıda İşletmesi Kayıt/Onay ve Hijyen Kontrolü",
+        "institution": "Tarım ve Orman Bakanlığı",
+        "portal_url": "https://www.turkiye.gov.tr",
+        "legal_basis": "5996 Sayılı Veteriner Hizmetleri, Bitki Sağlığı, Gıda ve Yem Kanunu",
+        "description": "Gıda üretim ve satış işletmelerinin kayıt belgesi ve izlenebilirlik evraklarının kontrolü.",
+        "penalty_risk": "İdari Para Cezası ve Faaliyet Durdurma",
+        "frequency": "yearly",
+        "target_months": [5],
+        "deadline_day": 31,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["gida"] }
+      },
+      {
+        "id": "ticari-defter-noter-tasdiki",
+        "title": "Ticari Defter Açılış Tasdikleri",
+        "institution": "Noterlik / Ticaret Sicil",
+        "portal_url": "https://mersis.ticaret.gov.tr",
+        "legal_basis": "6102 Sayılı Türk Ticaret Kanunu Md. 64",
+        "description": "Gelecek hesap döneminde kullanılacak fiziki ticari defterlerin noter açılış tasdiki.",
+        "penalty_risk": "Defterlerin Delil Niteliğini Kaybetmesi",
+        "frequency": "yearly",
+        "target_months": [12],
+        "deadline_day": 31,
+        "shift_on_holiday": true,
+        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null }
+      }
+    ];
+
+    let rules = EMBEDDED_DEMO_RULES;
     let holidaysSet = new Set();
     let selectedSector = 'hizmet';
     let renderedTasks = [];
@@ -251,6 +426,7 @@
       a.click();
     }
 
+    render();
     loadExternalRules();
   </script>
 </body>
