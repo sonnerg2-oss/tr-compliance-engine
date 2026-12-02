@@ -112,11 +112,10 @@ impl CenturyHolidayEngine {
     }
 
     fn hijri_to_gregorian(&self, h_year: i32, h_month: u8, h_day: u8) -> Option<NaiveDate> {
-        let hijri_date = Date::try_new_islamic_observational_date_with_calendar(
+        let hijri_date = Date::try_new_islamic_observational_date(
             h_year,
             h_month,
             h_day,
-            IslamicObservational::new(),
         )
         .ok()?;
 
