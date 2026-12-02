@@ -1,5 +1,5 @@
 use chrono::{Datelike, Duration, NaiveDate, Weekday};
-use icu_calendar::{islamic::IslamicObservational, Date};
+use icu_calendar::{islamic::IslamicCivil, Date};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
@@ -112,10 +112,11 @@ impl CenturyHolidayEngine {
     }
 
     fn hijri_to_gregorian(&self, h_year: i32, h_month: u8, h_day: u8) -> Option<NaiveDate> {
-        let hijri_date = Date::try_new_islamic_observational_date(
+        let hijri_date = Date::try_new_islamic_civil_date_with_calendar(
             h_year,
             h_month,
             h_day,
+            IslamicCivil::new(),
         )
         .ok()?;
 
