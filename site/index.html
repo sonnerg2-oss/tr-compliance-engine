@@ -117,13 +117,27 @@
   </footer>
   <script>
     let rules = [];
+    let holidaysSet = new Set();
     let selectedSector = 'hizmet';
     let renderedTasks = [];
     let completedSet = new Set(JSON.parse(localStorage.getItem('tr_uyum_done') || '[]'));
 
     async function loadExternalRules() {
-      const res = await fetch('./data/rules.json');
-      rules = await res.json();
+      try {
+        const [rulesRes, holidaysRes] = await Promise.all([
+          fetch('./data/rules.json'),
+          fetch('./data/holidays.json')
+        ]);
+        rules = await rulesRes.json();
+        const hList = await holidaysRes.json();
+        holidaysSet = new Set(hList);
+      } catch (e) {
+        console.warn("Holidays verisi yüklenemedi, varsayılan hafta sonu modunda devam ediliyor", e);
+        if (!rules.length) {
+          const res = await fetch('./data/rules.json');
+          rules = await res.json();
+        }
+      }
       render();
     }
 
@@ -134,10 +148,22 @@
       render();
     }
 
-    function shiftWeekend(isoDate) {
-      const d = new Date(isoDate + 'T00:00:00');
-      while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
-      return d.toISOString().split('T')[0];
+    function formatDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function shiftBusinessDay(isoDate) {
+      const parts = isoDate.split('-').map(Number);
+      let d = new Date(parts[0], parts[1] - 1, parts[2]);
+      let formatted = formatDate(d);
+      while (d.getDay() === 0 || d.getDay() === 6 || holidaysSet.has(formatted)) {
+        d.setDate(d.getDate() + 1);
+        formatted = formatDate(d);
+      }
+      return formatted;
     }
 
     function toggleTask(uid) {
@@ -161,7 +187,7 @@
           const maxD = new Date(year, m, 0).getDate();
           const day = Math.min(r.deadline_day, maxD);
           const orig = `${year}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-          const due = r.shift_on_holiday ? shiftWeekend(orig) : orig;
+          const due = r.shift_on_holiday ? shiftBusinessDay(orig) : orig;
           const uid = `${r.id}-${due}`;
 
           if (query && !`${r.title} ${r.institution} ${r.description || ''}`.toLowerCase().includes(query)) return;
@@ -192,7 +218,7 @@
               <div class="badges">
                 <span class="badge">${t.institution}</span>
                 ${t.isSectorSpecific ? '<span class="badge sector-only">★ Sektöre Özel Zorunluluk</span>' : ''}
-                ${t.shifted ? '<span class="badge warn">Hafta Sonu Kaydırmalı</span>' : ''}
+                ${t.shifted ? '<span class="badge warn">İş Günü / Tatil Kaydırmalı</span>' : ''}
               </div>
               <h3>${t.title}</h3>
               <p class="task-desc">${t.description}</p>

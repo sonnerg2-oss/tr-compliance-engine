@@ -168,11 +168,21 @@ async fn main() {
         .build()
         .expect("HTTP istemcisi olusturulamadi");
 
+    let mut tasks = Vec::new();
+    for source in config.sources {
+        let client_clone = client.clone();
+        let keywords_clone = config.trigger_keywords.clone();
+        tasks.push(tokio::spawn(async move {
+            println!("Taraniyor: {} ...", source.name);
+            scan_source(&client_clone, &source, &keywords_clone).await
+        }));
+    }
+
     let mut all_signals = Vec::new();
-    for source in &config.sources {
-        println!("Taraniyor: {} ...", source.name);
-        let found = scan_source(&client, source, &config.trigger_keywords).await;
-        all_signals.extend(found);
+    for task in tasks {
+        if let Ok(found) = task.await {
+            all_signals.extend(found);
+        }
     }
 
     if all_signals.is_empty() {

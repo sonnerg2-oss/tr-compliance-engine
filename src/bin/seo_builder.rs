@@ -1,11 +1,19 @@
 use std::fs;
-use tr_compliance_engine::ComplianceRule;
+use tr_compliance_engine::{CenturyHolidayEngine, ComplianceRule};
 
 fn main() {
     let raw = fs::read_to_string("data/rules.json").expect("rules.json okunamadi");
     let rules: Vec<ComplianceRule> = serde_json::from_str(&raw).expect("JSON parse hatasi");
 
     fs::create_dir_all("public/sektor").unwrap();
+    fs::create_dir_all("public/data").unwrap();
+
+    // 1. Generate holidays.json (2026–2125) with manual overrides
+    let engine = CenturyHolidayEngine::from_overrides_file("data/overrides.json");
+    let all_holidays = engine.get_all_holidays_in_range(2026, 2125);
+    let holidays_json = serde_json::to_string_pretty(&all_holidays).unwrap();
+    fs::write("public/data/holidays.json", holidays_json).expect("holidays.json yazilamadi");
+    println!("99 Yillik Tatil Verisi (public/data/holidays.json) uretildi.");
 
     let sectors = [
         ("hizmet", "Hizmet ve Yazilim Sektoru"),
@@ -39,7 +47,7 @@ fn main() {
         }
 
         let page_html = format!(
-            "<!DOCTYPE html><html lang=\"tr\"><head><meta charset=\"UTF-8\"><title>{} Resmi Evrak ve Mevzuat Takvimi</title><meta name=\"description\" content=\"{} icin aylik, uc aylik ve yillik resmi beyanname ve bakanlik yukumlulukleri.\"></head><body><h1>{} Resmi Yukumlulukler Kontrol Listesi</h1><p><a href=\"../../index.html\">&larr; Interaktif Takvim Paneline Don</a></p><ul>{}</ul></body></html>",
+            "<!DOCTYPE html><html lang=\"tr\"><head><meta charset=\"UTF-8\"><title>{} Resmi Evrak ve Mevzuat Takvimi</title><meta name=\"description\" content=\"{} icin aylik, uc aylik ve yillik resmi beyanname ve bakanlik yukumlulukleri.\"></head><body><h1>{} Resmi Yukumlulukler Kontrol Listesi</h1><p><a href=\"../../\">&larr; Interaktif Takvim Paneline Don</a></p><ul>{}</ul></body></html>",
             name, name, name, list_html
         );
 

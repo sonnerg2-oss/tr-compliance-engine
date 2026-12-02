@@ -46,6 +46,24 @@ impl CenturyHolidayEngine {
         }
     }
 
+    pub fn from_overrides_file(path: &str) -> Self {
+        let mut dates = Vec::new();
+        if let Ok(raw) = std::fs::read_to_string(path) {
+            if let Ok(cfg) = serde_json::from_str::<serde_json::Value>(&raw) {
+                if let Some(arr) = cfg.get("administrative_holidays").and_then(|v| v.as_array()) {
+                    for item in arr {
+                        if let Some(s) = item.as_str() {
+                            if let Ok(d) = NaiveDate::parse_from_str(s, "%Y-%m-%d") {
+                                dates.push(d);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Self::new(dates)
+    }
+
     pub fn get_holidays_for_year(&self, year: i32) -> HashSet<NaiveDate> {
         let mut holidays = HashSet::new();
 
@@ -126,6 +144,19 @@ impl CenturyHolidayEngine {
         }
         date
     }
+
+    pub fn get_all_holidays_in_range(&self, start_year: i32, end_year: i32) -> Vec<String> {
+        let mut all_dates = Vec::new();
+        for y in start_year..=end_year {
+            let set = self.get_holidays_for_year(y);
+            let mut dates: Vec<_> = set.into_iter().collect();
+            dates.sort();
+            for d in dates {
+                all_dates.push(d.format("%Y-%m-%d").to_string());
+            }
+        }
+        all_dates
+    }
 }
 
 #[cfg(test)]
@@ -140,6 +171,16 @@ mod tests {
             let holidays = engine.get_holidays_for_year(year);
             assert!(holidays.len() >= 14, "Yil {} icin eksik tatil sayisi", year);
         }
+
+        let all = engine.get_all_holidays_in_range(2026, 2125);
+        assert!(!all.is_empty());
+    }
+
+    #[test]
+    fn test_from_overrides_file() {
+        let engine = CenturyHolidayEngine::from_overrides_file("data/overrides.json");
+        // should parse without panicking
+        let _holidays = engine.get_holidays_for_year(2026);
     }
 
     #[test]
