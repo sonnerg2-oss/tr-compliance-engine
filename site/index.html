@@ -28,10 +28,12 @@
     .logo-box { background: var(--primary); color: #fff; font-weight: 800; padding: 0.45rem 0.7rem; border-radius: 8px; font-size: 0.95rem; }
     .live-status { font-size: 0.78rem; background: #dcfce7; color: #166534; padding: 0.25rem 0.65rem; border-radius: 99px; font-weight: 600; white-space: nowrap; }
     main { max-width: 1120px; margin: 1.25rem auto; padding: 0 1rem; }
-    .sector-pills { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; padding-bottom: 0.35rem; margin-bottom: 1.25rem; }
-    .sector-pills::-webkit-scrollbar { display: none; }
-    .sector-pill { flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 0.55rem 1rem; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
-    .sector-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .sector-pills-wrap { margin-bottom: 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; }
+    .sector-pills-label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 0.6rem; letter-spacing: 0.03em; }
+    .sector-pills { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .sector-pill { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.55rem 0.85rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.35rem; }
+    .sector-pill:hover { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+    .sector-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 4px rgba(30,64,175,0.18); }
     .controls { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
     .ctrl-group label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 0.3rem; }
     select, input { width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; background: var(--surface); color: var(--text); }
@@ -125,17 +127,20 @@
       <span>⚡ <strong>Canlı İnteraktif Demo Modu:</strong> Sayfadaki Şirket Türü, Yıl (2026–2125) ve Sektör butonlarını değiştirerek 99 yıllık takvim motorunu, arama filtresini ve iş günü kaydırmalarını anında test edebilirsiniz.</span>
       <button style="background: transparent; border: none; font-weight: 700; color: #1e40af; cursor: pointer; font-size: 1rem;" onclick="document.getElementById('demoBanner').style.display='none'">✕</button>
     </div>
-    <div class="sector-pills">
-      <button class="sector-pill active" onclick="selectSector('hizmet', this)">💻 Hizmet / Yazılım</button>
-      <button class="sector-pill" onclick="selectSector('eticaret', this)">🛒 E-Ticaret</button>
-      <button class="sector-pill" onclick="selectSector('uretim', this)">🏭 Sanayi ve Üretim</button>
-      <button class="sector-pill" onclick="selectSector('insaat', this)">🏗️ İnşaat ve Taahhüt</button>
-      <button class="sector-pill" onclick="selectSector('gida', this)">🍽️ Gıda ve Tarım</button>
-      <button class="sector-pill" onclick="selectSector('saglik', this)">🏥 Sağlık ve Medikal</button>
-      <button class="sector-pill" onclick="selectSector('lojistik', this)">🚚 Lojistik ve Taşıma</button>
-      <button class="sector-pill" onclick="selectSector('turizm', this)">🏨 Turizm ve Konaklama</button>
-      <button class="sector-pill" onclick="selectSector('danismanlik', this)">💼 Mali Müşavirlik & Finans</button>
-      <button class="sector-pill" onclick="selectSector('otomotiv', this)">🚗 Otomotiv & Galeri</button>
+    <div class="sector-pills-wrap">
+      <span class="sector-pills-label">Sektörel Faaliyet Alanı Seçimi (10 Sektör):</span>
+      <div class="sector-pills">
+        <button class="sector-pill active" onclick="selectSector('hizmet', this)">💻 Hizmet / Yazılım</button>
+        <button class="sector-pill" onclick="selectSector('eticaret', this)">🛒 E-Ticaret</button>
+        <button class="sector-pill" onclick="selectSector('uretim', this)">🏭 Sanayi ve Üretim</button>
+        <button class="sector-pill" onclick="selectSector('insaat', this)">🏗️ İnşaat ve Taahhüt</button>
+        <button class="sector-pill" onclick="selectSector('gida', this)">🍽️ Gıda ve Tarım</button>
+        <button class="sector-pill" onclick="selectSector('saglik', this)">🏥 Sağlık ve Medikal</button>
+        <button class="sector-pill" onclick="selectSector('lojistik', this)">🚚 Lojistik ve Taşıma</button>
+        <button class="sector-pill" onclick="selectSector('turizm', this)">🏨 Turizm ve Konaklama</button>
+        <button class="sector-pill" onclick="selectSector('danismanlik', this)">💼 Mali Müşavirlik & Finans</button>
+        <button class="sector-pill" onclick="selectSector('otomotiv', this)">🚗 Otomotiv & Galeri</button>
+      </div>
     </div>
     <div class="controls">
       <div class="ctrl-group">
