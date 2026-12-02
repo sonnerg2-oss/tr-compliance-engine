@@ -58,16 +58,16 @@
 
     /* Mobile Responsive Optimizations (< 640px) */
     @media (max-width: 640px) {
-      header { padding: 0.75rem 1rem; }
+      header { padding: 0.75rem 1rem; position: relative; } /* Non-sticky on mobile to prevent obscuring content */
       .nav-wrap { flex-direction: column; align-items: stretch; gap: 0.75rem; }
       .nav-header-right { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 0.5rem; }
-      .btn-export { width: 100%; text-align: center; padding: 0.75rem; font-size: 0.92rem; }
+      .btn-export { width: 100%; text-align: center; padding: 0.75rem; font-size: 0.92rem; margin-top: 0.25rem; }
       main { padding: 0 0.75rem; margin: 1rem auto; }
       .controls { grid-template-columns: 1fr; padding: 1rem; gap: 0.85rem; }
       .summary-bar { flex-direction: column; align-items: stretch; gap: 0.75rem; padding: 1rem; }
       .progress-wrap { min-width: 100%; }
       .task-row {
-        grid-template-columns: 28px 1fr;
+        grid-template-columns: 26px 1fr;
         grid-template-areas:
           "check date"
           "check body";
@@ -76,9 +76,9 @@
       }
       .check-box {
         grid-area: check;
-        width: 24px;
-        height: 24px;
-        margin-top: 0.1rem;
+        width: 22px;
+        height: 22px;
+        margin-top: 0.15rem;
       }
       .date-col {
         grid-area: date;
@@ -111,7 +111,7 @@
           <div style="font-size:0.78rem; color:var(--muted);">14 Resmi Kaynak • 99 Yıllık Takvim Motoru</div>
         </div>
       </div>
-      <div style="display:flex; align-items:center; gap:0.75rem;">
+      <div class="nav-header-right">
         <span class="live-status">● Otonom Tarayıcı Aktif</span>
         <button class="btn-export" onclick="exportICS()">📅 Google Takvime Aktar (.ics)</button>
       </div>
