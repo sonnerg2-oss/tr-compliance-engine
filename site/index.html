@@ -161,6 +161,53 @@
       </div>
     </div>
     <div class="task-grid" id="taskGrid"></div>
+
+    <!-- Mimari ve Çalışma İlkesi Bölümü -->
+    <section style="margin-top: 2.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem;">
+      <h2 style="margin: 0 0 0.8rem 0; font-size: 1.15rem; color: var(--text); display: flex; align-items: center; gap: 0.5rem;">
+        ⚙️ Sistem Mimarisi ve Otonom Çalışma İlkeleri
+      </h2>
+      <p style="font-size: 0.88rem; color: var(--muted); margin: 0 0 1.25rem 0; line-height: 1.6;">
+        TR Compliance Engine, Türkiye'deki işletmeler için 14 resmi kaynaktan beslenen, 99 yıllık algoritmik tatil/iş günü motoruna sahip sunucusuz (serverless) mevzuat ve resmi evrak takip ekosistemidir.
+      </p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1rem;">
+          <strong style="color: var(--primary); display: block; margin-bottom: 0.3rem; font-size: 0.92rem;">1. 99 Yıllık İş Günü Motoru</strong>
+          <span style="font-size: 0.83rem; color: #475569; line-height: 1.4; display: block;">ICU CLDR kütüphanesi ile 2026–2125 arası dini/resmi tatiller hesaplanır. Hafta sonu ve tatillere rastlayan beyannameler otomatik ilk mesai gününe kaydırılır.</span>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1rem;">
+          <strong style="color: var(--primary); display: block; margin-bottom: 0.3rem; font-size: 0.92rem;">2. 14 Kaynaktan Otonom Tarama</strong>
+          <span style="font-size: 0.83rem; color: #475569; line-height: 1.4; display: block;">Günde 2 kez Resmî Gazete, GİB, SGK, MERSİS ve haber portalları asenkron Rust botuyla taranır; süre uzatımı sinyalleri anında yakalanır.</span>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1rem;">
+          <strong style="color: var(--primary); display: block; margin-bottom: 0.3rem; font-size: 0.92rem;">3. Şirket & Sektör Filtresi</strong>
+          <span style="font-size: 0.83rem; color: #475569; line-height: 1.4; display: block;">Şahıs, Ltd., A.Ş. türleri ile Yazılım, E-Ticaret, Sanayi, İnşaat ve Gıda sektörlerine özel beyan zorunlulukları anlık süzülür.</span>
+        </div>
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1rem;">
+          <strong style="color: var(--primary); display: block; margin-bottom: 0.3rem; font-size: 0.92rem;">4. Takvim Entegrasyonu (.ics)</strong>
+          <span style="font-size: 0.83rem; color: #475569; line-height: 1.4; display: block;">Süzülen kişiselleştirilmiş mevzuat takvimi tek tıkla Google Takvim, Apple Takvim veya Outlook'a (.ics) aktarılabilir.</span>
+        </div>
+      </div>
+
+      <strong style="display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em;">Entegre 14 Resmi ve Yarı Resmi Veri Kaynağı:</strong>
+      <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+        <span class="badge">T.C. Resmî Gazete</span>
+        <span class="badge">GİB Vergi Takvimi</span>
+        <span class="badge">SGK Duyurular & RSS</span>
+        <span class="badge">Ticaret Bakanlığı (ETBİS & MERSİS)</span>
+        <span class="badge">Sanayi ve Teknoloji Bakanlığı</span>
+        <span class="badge">ÇSGB (İSG-KATİP) & KVKK</span>
+        <span class="badge">TÜRMOB Mevzuat Sirküleri</span>
+        <span class="badge">TOBB Duyurular</span>
+        <span class="badge">İSMMMO Mevzuat</span>
+        <span class="badge">Anadolu Ajansı Ekonomi</span>
+        <span class="badge">Ekonomim</span>
+        <span class="badge">Bloomberg HT</span>
+        <span class="badge">TRT Haber Ekonomi</span>
+        <span class="badge">Unicode CLDR Takvim Motoru</span>
+      </div>
+    </section>
   </main>
   <footer>
     <strong>Yasal Bilgilendirme:</strong> Bu platform açık kaynaklı bir bilgilendirme ve hatırlatma servisidir. Resmi beyanname ve bildirim süreleri için ilgili devlet portallarını ve mali müşavirinizi esas alınız.
