@@ -1,0 +1,129 @@
+name: Idari Tatil PR Otomasyonu
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  idari-tatil:
+    if: contains(github.event.issue.labels.*.name, 'moderator-action') && contains(fromJson('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Issue Govdesini Isle ve Overrides Guncelle
+        id: parse
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          python3 - << 'EOF'
+          import os
+          import json
+          import re
+          import datetime
+
+          body = os.environ.get("ISSUE_BODY", "")
+          print(f"Raw issue body length: {len(body)}")
+
+          # Extract holiday date and official note from issue template format
+          # Template fields:
+          # ### Tatil / Idari Izin Tarihi
+          # YYYY-AA-GG formatinda tarihi giriniz (Ornek 2026-06-05)
+          # 2026-06-05
+          # ### Resmi Karar / Kaynak Aciklamasi
+          # ...
+
+          date_section = re.search(r'### Tatil / Idari Izin Tarihi\s*\r?\n+([\s\S]*?)(?:\r?\n###\s|$)', body)
+          date_match = re.search(r'\b((?:20|21)\d{2}-\d{2}-\d{2})\b', date_section.group(1)) if date_section else None
+          if not date_match and not date_section:
+              # Fallback search only when standard form heading is absent
+              date_match = re.search(r'\b((?:20|21)\d{2}-\d{2}-\d{2})\b', body)
+
+          if not date_match:
+              print("ERROR: Holiday date could not be found in issue body.")
+              print(f"GITHUB_OUTPUT setting changed=false")
+              with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+                  fh.write("changed=false\n")
+              exit(0)
+
+          holiday_date = date_match.group(1).strip()
+          print(f"Extracted holiday_date: {holiday_date}")
+
+          # Validate date format
+          try:
+              parsed_date = datetime.date.fromisoformat(holiday_date)
+          except ValueError as e:
+              print(f"ERROR: Invalid date format: {e}")
+              with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+                  fh.write("changed=false\n")
+              exit(0)
+
+          # Extract official note
+          note_match = re.search(r'### Resmi Karar / Kaynak Aciklamasi\s*\r?\n+(?:[^\r\n]+\r?\n+)*?([^\r\n#]+)', body)
+          note_text = note_match.group(1).strip() if note_match else f"Issue #{os.environ.get('ISSUE_NUMBER', '')} uzerinden eklendi."
+
+          # Update data/overrides.json
+          overrides_path = "data/overrides.json"
+          data = {"administrative_holidays": [], "excluded_holidays": [], "notes": ""}
+          if os.path.exists(overrides_path):
+              with open(overrides_path, "r", encoding="utf-8") as f:
+                  try:
+                      data = json.load(f)
+                  except Exception:
+                      pass
+
+          if "administrative_holidays" not in data or not isinstance(data["administrative_holidays"], list):
+              data["administrative_holidays"] = []
+          if "excluded_holidays" not in data or not isinstance(data["excluded_holidays"], list):
+              data["excluded_holidays"] = []
+          if not isinstance(data.get("notes"), str):
+              data["notes"] = ""
+
+          # Idempotent add, sort, deduplicate
+          if holiday_date in data["administrative_holidays"]:
+              print(f"Holiday {holiday_date} already present in {overrides_path}; skipping PR.")
+              with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+                  fh.write(f"holiday_date={holiday_date}\n")
+                  fh.write("changed=false\n")
+              exit(0)
+
+          data["administrative_holidays"].append(holiday_date)
+          data["administrative_holidays"] = sorted(list(set(data["administrative_holidays"])))
+
+          # Update note if desired or preserve/append
+          if note_text and note_text not in data["notes"]:
+              if data["notes"]:
+                  data["notes"] += " | " + note_text
+              else:
+                  data["notes"] = note_text
+
+          with open(overrides_path, "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+
+          print(f"Successfully updated {overrides_path} with holiday {holiday_date}")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write(f"holiday_date={holiday_date}\n")
+              fh.write("changed=true\n")
+          EOF
+
+      - name: Create Pull Request
+        if: steps.parse.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "chore(holiday): idari izin eklendi ${{ steps.parse.outputs.holiday_date }}"
+          title: "[Idari İzin] ${{ steps.parse.outputs.holiday_date }}"
+          body: |
+            Resmi idari izin talebi / karari uyarinca takvime eklenmistir.
+            Closes #${{ github.event.issue.number }}
+          branch: bot/idari-tatil-${{ github.event.issue.number }}
+          add-paths: |
+            data/overrides.json
+          delete-branch: true

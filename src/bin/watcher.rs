@@ -2,7 +2,7 @@ use chrono::Utc;
 use reqwest::Client;
 use scraper::{Html, Selector};
 use serde::{Deserialize, Serialize};
-use std::{collections::HashMap, fs, time::Duration};
+use std::{collections::HashMap, fs, io::Write, time::Duration};
 
 #[derive(Debug, Deserialize)]
 struct SourcesConfig {
@@ -54,30 +54,148 @@ struct AlertReport {
     audit_results: Vec<SourceAuditResult>,
 }
 
-fn extract_clean_lines(raw_body: &str, is_rss: bool) -> Vec<String> {
+fn extract_tag_blocks(input: &str, tag_name: &str) -> Vec<String> {
+    let mut results = Vec::new();
+    let lower = input.to_ascii_lowercase();
+    let open_prefix = format!("<{}", tag_name.to_ascii_lowercase());
+    let close_tag = format!("</{}", tag_name.to_ascii_lowercase());
+
+    let mut pos = 0;
+    while pos < lower.len() {
+        let Some(rel_start) = lower[pos..].find(&open_prefix) else {
+            break;
+        };
+        let start = pos + rel_start;
+        let after_name = start + open_prefix.len();
+
+        let next_byte = lower.as_bytes().get(after_name).copied();
+        let is_boundary = matches!(next_byte, Some(b'>' | b'/' | b' ' | b'\t' | b'\r' | b'\n'));
+        if !is_boundary {
+            pos = after_name;
+            continue;
+        }
+
+        let Some(rel_gt) = lower[after_name..].find('>') else {
+            break;
+        };
+        let open_end = after_name + rel_gt;
+        if open_end > after_name && lower.as_bytes()[open_end - 1] == b'/' {
+            pos = open_end + 1;
+            continue;
+        }
+
+        let content_start = open_end + 1;
+        let mut search_close = content_start;
+        let mut found_close = None;
+        while search_close < lower.len() {
+            let Some(rel_c) = lower[search_close..].find(&close_tag) else {
+                break;
+            };
+            let c_start = search_close + rel_c;
+            let c_after = c_start + close_tag.len();
+            if let Some(rel_cgt) = lower[c_after..].find('>') {
+                let between = &lower[c_after..c_after + rel_cgt];
+                if between.bytes().all(|b| b.is_ascii_whitespace()) {
+                    found_close = Some((c_start, c_after + rel_cgt + 1));
+                    break;
+                }
+            }
+            search_close = c_after;
+        }
+
+        if let Some((content_end, block_end)) = found_close {
+            results.push(input[content_start..content_end].to_string());
+            pos = block_end;
+        } else {
+            pos = content_start;
+        }
+    }
+    results
+}
+
+fn strip_cdata(s: &str) -> String {
+    let mut result = String::with_capacity(s.len());
+    let mut rest = s;
+    loop {
+        let lower = rest.to_ascii_lowercase();
+        if let Some(start) = lower.find("<![cdata[") {
+            result.push_str(&rest[..start]);
+            let after_open = &rest[start + "<![cdata[".len()..];
+            if let Some(end) = after_open.find("]]>") {
+                result.push_str(&after_open[..end]);
+                rest = &after_open[end + "]]>".len()..];
+            } else {
+                result.push_str(after_open);
+                break;
+            }
+        } else {
+            result.push_str(rest);
+            break;
+        }
+    }
+    result
+}
+
+fn extract_rss_lines(raw_body: &str) -> Vec<String> {
+    let mut blocks = extract_tag_blocks(raw_body, "item");
+    blocks.extend(extract_tag_blocks(raw_body, "entry"));
+
+    let targets: Vec<&str> = if blocks.is_empty() {
+        vec![raw_body]
+    } else {
+        blocks.iter().map(|s| s.as_str()).collect()
+    };
+
     let mut lines = Vec::new();
-    let doc = if is_rss {
-        Html::parse_fragment(raw_body)
-    } else {
-        Html::parse_document(raw_body)
-    };
+    for block in targets {
+        for tag in ["title", "description", "summary"] {
+            for inner in extract_tag_blocks(block, tag) {
+                let unwrapped = strip_cdata(&inner);
+                let fragment = Html::parse_fragment(&unwrapped);
+                let text: String = fragment
+                    .root_element()
+                    .text()
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                let normalized = text.split_whitespace().collect::<Vec<_>>().join(" ");
+                let char_len = normalized.chars().count();
+                if (15..=320).contains(&char_len) {
+                    lines.push(normalized);
+                }
+            }
+        }
+    }
+    lines
+}
 
-    let selector_str = if is_rss {
-        "title, description"
-    } else {
-        "a, h1, h2, h3, h4, li, td"
-    };
+fn extract_clean_lines(raw_body: &str, is_rss: bool) -> Vec<String> {
+    if is_rss {
+        return extract_rss_lines(raw_body);
+    }
 
-    if let Ok(selector) = Selector::parse(selector_str) {
+    let mut lines = Vec::new();
+    let doc = Html::parse_document(raw_body);
+
+    if let Ok(selector) = Selector::parse("a, h1, h2, h3, h4, li, td") {
         for el in doc.select(&selector) {
             let text: String = el.text().collect::<Vec<_>>().join(" ");
             let normalized = text.split_whitespace().collect::<Vec<_>>().join(" ");
-            if normalized.len() >= 15 && normalized.len() <= 320 {
+            let char_len = normalized.chars().count();
+            if (15..=320).contains(&char_len) {
                 lines.push(normalized);
             }
         }
     }
     lines
+}
+
+fn escape_md_cell(input: &str) -> String {
+    input
+        .replace(['\r', '\n'], " ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .replace('|', "\\|")
 }
 
 fn to_tr_lowercase(s: &str) -> String {
@@ -102,12 +220,17 @@ async fn scan_source(
     }
 
     let mut target_url = source.url.clone();
+    let mut used_fallback = false;
     let response = match client.get(&target_url).send().await {
         Ok(resp) if resp.status().is_success() => Some(resp),
         _ => {
             if let Some(ref fb) = source.fallback_url {
                 target_url = fb.clone();
-                client.get(fb).send().await.ok()
+                used_fallback = true;
+                match client.get(fb).send().await {
+                    Ok(resp) if resp.status().is_success() => Some(resp),
+                    _ => None,
+                }
             } else {
                 None
             }
@@ -139,7 +262,15 @@ async fn scan_source(
         };
     };
 
-    let is_rss = source.source_type == "rss";
+    let body_lower_prefix: String = body.chars().take(512).collect::<String>().to_ascii_lowercase();
+    let looks_like_feed = body_lower_prefix.contains("<rss")
+        || body_lower_prefix.contains("<feed")
+        || body_lower_prefix.trim_start().starts_with("<?xml");
+    let is_rss = if used_fallback {
+        source.source_type == "rss" && looks_like_feed
+    } else {
+        source.source_type == "rss"
+    };
     let lines = extract_clean_lines(&body, is_rss);
     let sample_headlines = lines.iter().take(3).cloned().collect();
 
@@ -168,6 +299,11 @@ async fn scan_source(
             }
         }
     }
+
+    signals.sort_by(|a, b| {
+        (&a.source_id, &a.category, &a.matched_keyword, &a.snippet)
+            .cmp(&(&b.source_id, &b.category, &b.matched_keyword, &b.snippet))
+    });
 
     SourceAuditResult {
         source_id: source.id.clone(),
@@ -202,7 +338,12 @@ fn build_markdown_report(report: &AlertReport) -> String {
             let tier_badge = if s.can_modify_deadlines { "RESMİ (Kesin)" } else { "ERKEN UYARI" };
             md.push_str(&format!(
                 "| **{}** | [{}]({}) | `{}` | `{}` | {} |\n",
-                tier_badge, s.source_name, s.source_url, s.category, s.matched_keyword, s.snippet
+                tier_badge,
+                escape_md_cell(&s.source_name),
+                s.source_url,
+                escape_md_cell(&s.category),
+                escape_md_cell(&s.matched_keyword),
+                escape_md_cell(&s.snippet)
             ));
         }
         md.push_str("\n");
@@ -216,7 +357,12 @@ fn build_markdown_report(report: &AlertReport) -> String {
         let sample = a.sample_headlines.first().cloned().unwrap_or_else(|| "-".to_string());
         md.push_str(&format!(
             "| **{}** | [{}]({}) | `{}` | `{}` | {} |\n",
-            a.source_name, a.source_url, a.source_url, a.status, a.total_lines_read, sample
+            escape_md_cell(&a.source_name),
+            escape_md_cell(&a.source_url),
+            a.source_url,
+            escape_md_cell(&a.status),
+            a.total_lines_read,
+            escape_md_cell(&sample)
         ));
     }
 
@@ -260,6 +406,12 @@ async fn main() {
         }
     }
 
+    audit_results.sort_by(|a, b| a.source_id.cmp(&b.source_id));
+    all_signals.sort_by(|a, b| {
+        (&a.source_id, &a.category, &a.matched_keyword, &a.snippet)
+            .cmp(&(&b.source_id, &b.category, &b.matched_keyword, &b.snippet))
+    });
+
     let official_action_required = all_signals.iter().any(|s| s.can_modify_deadlines);
     let report = AlertReport {
         generated_at: Utc::now().to_rfc3339(),
@@ -271,9 +423,95 @@ async fn main() {
 
     fs::write("data/audit_log.json", serde_json::to_string_pretty(&report).unwrap()).unwrap();
     fs::write("PR_REPORT.md", build_markdown_report(&report)).unwrap();
+
+    if let Ok(gh_output_path) = std::env::var("GITHUB_OUTPUT") {
+        if !gh_output_path.trim().is_empty() {
+            let mut file = fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(&gh_output_path)
+                .expect("GITHUB_OUTPUT dosyası açılamadı");
+            let has_signals = report.total_signals > 0;
+            writeln!(file, "has_signals={}", has_signals).expect("GITHUB_OUTPUT yazılamadı");
+            writeln!(file, "total_signals={}", report.total_signals)
+                .expect("GITHUB_OUTPUT yazılamadı");
+            writeln!(
+                file,
+                "official_action_required={}",
+                report.official_action_required
+            )
+            .expect("GITHUB_OUTPUT yazılamadı");
+        }
+    }
+
     println!(
         "\nTarama ve Denetim Tamamlandı: {} kaynak kontrol edildi, {} sinyal bulundu.",
         report.audit_results.len(),
         report.total_signals
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_to_tr_lowercase() {
+        assert_eq!(to_tr_lowercase("İDARİ İZİN VE IĞDIR"), "idari izin ve ığdır");
+        assert_eq!(to_tr_lowercase("SGK PRİM ÖDEMESİ"), "sgk prim ödemesi");
+    }
+
+    #[test]
+    fn test_escape_md_cell() {
+        assert_eq!(
+            escape_md_cell("Satır 1\r\nSatır   2 | Sütun"),
+            "Satır 1 Satır 2 \\| Sütun"
+        );
+        assert_eq!(escape_md_cell("  tek\n\nsatır  "), "tek satır");
+    }
+
+    #[test]
+    fn test_extract_rss_lines_with_cdata_and_html() {
+        let rss = r#"<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0">
+          <channel>
+            <title>Kısa</title>
+            <item>
+              <title><![CDATA[<b>SGK</b> Prim Ödeme Süresi Uzatıldı]]></title>
+              <description><![CDATA[<p>2026 yılı   beyanname   verilme süresi uzatılmıştır.</p>]]></description>
+            </item>
+            <entry>
+              <summary type="html"><![CDATA[<div>Resmi Gazete   yeni düzenleme duyurusu yayımlandı.</div>]]></summary>
+            </entry>
+          </channel>
+        </rss>"#;
+
+        let lines = extract_rss_lines(rss);
+        assert_eq!(lines.len(), 3);
+        assert_eq!(lines[0], "SGK Prim Ödeme Süresi Uzatıldı");
+        assert_eq!(
+            lines[1],
+            "2026 yılı beyanname verilme süresi uzatılmıştır."
+        );
+        assert_eq!(
+            lines[2],
+            "Resmi Gazete yeni düzenleme duyurusu yayımlandı."
+        );
+    }
+
+    #[test]
+    fn test_extract_clean_lines_html() {
+        let html = r#"<!DOCTYPE html><html><body>
+            <h1>Kısa</h1>
+            <h2>GİB Vergi Beyanname Süresi Hakkında Duyuru</h2>
+            <ul><li>14 Resmi kaynak düzenli olarak taranmaktadır</li></ul>
+            <a href="/x">Link</a>
+        </body></html>"#;
+
+        let lines = extract_clean_lines(html, false);
+        assert!(lines.contains(&"GİB Vergi Beyanname Süresi Hakkında Duyuru".to_string()));
+        assert!(lines.contains(&"14 Resmi kaynak düzenli olarak taranmaktadır".to_string()));
+        assert!(!lines.contains(&"Kısa".to_string()));
+        assert!(!lines.contains(&"Link".to_string()));
+    }
 }

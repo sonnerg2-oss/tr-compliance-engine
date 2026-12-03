@@ -1,0 +1,12 @@
+[
+  { "slug": "hizmet", "name": "Hizmet ve Yazılım Sektörü", "label": "Hizmet / Yazılım", "icon": "💻" },
+  { "slug": "eticaret", "name": "E-Ticaret Sektörü", "label": "E-Ticaret", "icon": "🛒" },
+  { "slug": "uretim", "name": "Sanayi ve Üretim Sektörü", "label": "Sanayi ve Üretim", "icon": "🏭" },
+  { "slug": "insaat", "name": "İnşaat ve Taahhüt Sektörü", "label": "İnşaat ve Taahhüt", "icon": "🏗️" },
+  { "slug": "gida", "name": "Gıda ve Tarım Sektörü", "label": "Gıda ve Tarım", "icon": "🍽️" },
+  { "slug": "saglik", "name": "Sağlık ve Medikal Sektörü", "label": "Sağlık ve Medikal", "icon": "🏥" },
+  { "slug": "lojistik", "name": "Lojistik ve Taşımacılık Sektörü", "label": "Lojistik ve Taşıma", "icon": "🚚" },
+  { "slug": "turizm", "name": "Turizm ve Konaklama Sektörü", "label": "Turizm ve Konaklama", "icon": "🏨" },
+  { "slug": "danismanlik", "name": "Mali Müşavirlik ve Finans Sektörü", "label": "Mali Müşavirlik & Finans", "icon": "💼" },
+  { "slug": "otomotiv", "name": "Otomotiv ve Galeri Sektörü", "label": "Otomotiv & Galeri", "icon": "🚗" }
+]

@@ -21,13 +21,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - name: 14 Kaynagi Tara
+        id: watch
         run: cargo run --release --bin watcher
       - name: Degisiklik Varsa Otomatik PR Ac
+        if: steps.watch.outputs.has_signals == 'true'
         uses: peter-evans/create-pull-request@v6
         with:
           commit-message: "chore(auto): resmi kaynak tarama raporu guncellendi"
           title: "[Otonom Sistem] Yeni Mevzuat / Takvim Guncellemesi"
           body-path: PR_REPORT.md
+          add-paths: |
+            data/audit_log.json
+            PR_REPORT.md
           branch: bot/autonomous-sync
           delete-branch: true
 
@@ -52,8 +57,6 @@ jobs:
       - name: SEO Sayfalari ve Siteyi Hazirla
         run: |
           mkdir -p public/data
-          cp site/index.html public/index.html
-          cp data/*.json public/data/
           cp CNAME public/CNAME
           cargo run --release --bin seo_builder
       - uses: actions/upload-pages-artifact@v3

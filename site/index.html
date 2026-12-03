@@ -133,24 +133,16 @@
       <span>⚡ <strong>Canlı İnteraktif Demo Modu:</strong> Sayfadaki Şirket Türü, Yıl (2026–2125) ve Sektör butonlarını değiştirerek 99 yıllık takvim motorunu, arama filtresini ve iş günü kaydırmalarını anında test edebilirsiniz.</span>
       <button style="background: transparent; border: none; font-weight: 700; color: #1e40af; cursor: pointer; font-size: 1rem;" onclick="document.getElementById('demoBanner').style.display='none'">✕</button>
     </div>
+    <div id="dataWarningBanner" style="display:none; background: var(--warn-bg); border: 1px solid #f59e0b; color: var(--warn-text); border-radius: 10px; padding: 0.9rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.9rem;">
+      <strong>⚠️ Harici Veri Yüklenemedi:</strong> <code>data/rules.json</code> dosyasına ulaşılamadı ve gömülü kural verisi bulunamadı. Lütfen uygulamayı bir web sunucusu üzerinden açın veya derlenmiş çıktıyı kullanın.
+    </div>
     <div class="sector-pills-wrap">
-      <span class="sector-pills-label">Sektörel Faaliyet Alanı Seçimi (10 Sektör):</span>
-      <div class="sector-pills">
-        <button class="sector-pill active" onclick="selectSector('hizmet', this)">💻 Hizmet / Yazılım</button>
-        <button class="sector-pill" onclick="selectSector('eticaret', this)">🛒 E-Ticaret</button>
-        <button class="sector-pill" onclick="selectSector('uretim', this)">🏭 Sanayi ve Üretim</button>
-        <button class="sector-pill" onclick="selectSector('insaat', this)">🏗️ İnşaat ve Taahhüt</button>
-        <button class="sector-pill" onclick="selectSector('gida', this)">🍽️ Gıda ve Tarım</button>
-        <button class="sector-pill" onclick="selectSector('saglik', this)">🏥 Sağlık ve Medikal</button>
-        <button class="sector-pill" onclick="selectSector('lojistik', this)">🚚 Lojistik ve Taşıma</button>
-        <button class="sector-pill" onclick="selectSector('turizm', this)">🏨 Turizm ve Konaklama</button>
-        <button class="sector-pill" onclick="selectSector('danismanlik', this)">💼 Mali Müşavirlik & Finans</button>
-        <button class="sector-pill" onclick="selectSector('otomotiv', this)">🚗 Otomotiv & Galeri</button>
-      </div>
+      <span class="sector-pills-label" id="sectorPillsLabel">Sektörel Faaliyet Alanı Seçimi (10 Sektör):</span>
+      <div class="sector-pills" id="sectorPills"></div>
     </div>
     <div class="controls">
       <div class="ctrl-group">
-        <label>Şirket Türü</label>
+        <label for="companyType">Şirket Türü</label>
         <select id="companyType" onchange="render()">
           <option value="sahis">Şahıs İşletmesi / Serbest Meslek</option>
           <option value="ltd" selected>Limited Şirket (Ltd. Şti.)</option>
@@ -158,11 +150,22 @@
         </select>
       </div>
       <div class="ctrl-group">
-        <label>Takvim Yılı (2026–2125)</label>
+        <label for="year">Takvim Yılı (2026–2125)</label>
         <input type="number" id="year" value="2026" min="2026" max="2125" onchange="render()" />
       </div>
       <div class="ctrl-group">
-        <label>Evrak / Kurum Ara</label>
+        <label for="employeeCount">Çalışan Sayısı</label>
+        <input type="number" id="employeeCount" min="0" value="1" oninput="render()" onchange="render()" />
+      </div>
+      <div class="ctrl-group">
+        <label for="hasVehicle">Şirket Aracı</label>
+        <select id="hasVehicle" onchange="render()">
+          <option value="yes" selected>Var</option>
+          <option value="no">Yok</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label for="searchInput">Evrak / Kurum Ara</label>
         <input type="text" id="searchInput" placeholder="Örn: KDV, Sanayi Sicil, ETBİS..." oninput="render()" />
       </div>
     </div>
@@ -232,284 +235,149 @@
     <strong>Yasal Bilgilendirme:</strong> Bu platform açık kaynaklı bir bilgilendirme ve hatırlatma servisidir. Resmi beyanname ve bildirim süreleri için ilgili devlet portallarını ve mali müşavirinizi esas alınız.
   </footer>
   <script>
-    const EMBEDDED_DEMO_RULES = [
-      {
-        "id": "muhtasar-prim-hizmet",
-        "title": "Muhtasar ve Prim Hizmet Beyannamesi (MPHB)",
-        "institution": "GİB & SGK",
-        "portal_url": "https://dijital.gib.gov.tr",
-        "legal_basis": "193 Sayılı GVK Md. 98 & 5510 Sayılı Kanun",
-        "description": "Çalışanların sigorta primleri ile kira ve serbest meslek stopajlarının aylık beyanı ve ödemesi.",
-        "penalty_risk": "Vergi Ziyaı ve İdari Para Cezası",
-        "frequency": "monthly",
-        "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-        "deadline_day": 26,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null }
-      },
-      {
-        "id": "kdv-1-beyannamesi",
-        "title": "1 No.lu KDV Beyannamesi ve Ödemesi",
-        "institution": "Gelir İdaresi Başkanlığı (GİB)",
-        "portal_url": "https://dijital.gib.gov.tr",
-        "legal_basis": "3065 Sayılı KDV Kanunu Md. 41",
-        "description": "Bir önceki aya ait mal teslimi ve hizmet ifalarından doğan Katma Değer Vergisinin beyanı ve ödemesi.",
-        "penalty_risk": "Vergi Ziyaı Cezası ve Gecikme Faizi",
-        "frequency": "monthly",
-        "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-        "deadline_day": 28,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null }
-      },
-      {
-        "id": "sgk-prim-odemesi",
-        "title": "SGK ve Bağ-Kur Prim Ödemeleri",
-        "institution": "Sosyal Güvenlik Kurumu (SGK)",
-        "portal_url": "https://e.sgk.gov.tr",
-        "legal_basis": "5510 Sayılı Sosyal Sigortalar Kanunu Md. 88",
-        "description": "4/a çalışan primleri ve 4/b işletme sahibi Bağ-Kur primlerinin ödenmesi.",
-        "penalty_risk": "Gecikme Zammı ve Teşvik İptali",
-        "frequency": "monthly",
-        "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-        "deadline_day": 30,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null }
-      },
-      {
-        "id": "gecici-vergi-beyannamesi",
-        "title": "Geçici Vergi Beyannamesi ve Ödemesi",
-        "institution": "Gelir İdaresi Başkanlığı (GİB)",
-        "portal_url": "https://dijital.gib.gov.tr",
-        "legal_basis": "193 Sayılı GVK Mükerrer Md. 120",
-        "description": "Üçer aylık dönemlere ait ticari ve mesleki kazançların geçici vergi beyanı.",
-        "penalty_risk": "Vergi Ziyaı ve Gecikme Faizi",
-        "frequency": "quarterly",
-        "target_months": [2, 5, 8, 11],
-        "deadline_day": 17,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null }
-      },
-      {
-        "id": "mtv-taksitleri",
-        "title": "Motorlu Taşıtlar Vergisi (MTV) Taksiti",
-        "institution": "Gelir İdaresi Başkanlığı (GİB)",
-        "portal_url": "https://dijital.gib.gov.tr",
-        "legal_basis": "197 Sayılı MTV Kanunu Md. 9",
-        "description": "İşletme aktifine kayıtlı taşıtların Ocak ve Temmuz dönemi vergi taksitleri.",
-        "penalty_risk": "Gecikme Zammı ve Araç Muayene Engeli",
-        "frequency": "yearly",
-        "target_months": [1, 7],
-        "deadline_day": 31,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null }
-      },
-      {
-        "id": "yillik-gelir-vergisi",
-        "title": "Yıllık Gelir Vergisi Beyannamesi",
-        "institution": "Gelir İdaresi Başkanlığı (GİB)",
-        "portal_url": "https://dijital.gib.gov.tr",
-        "legal_basis": "193 Sayılı Gelir Vergisi Kanunu Md. 92",
-        "description": "Şahıs işletmeleri ve serbest meslek erbaplarının yıllık kazanç beyanı.",
-        "penalty_risk": "Özel Usulsüzlük ve Vergi Ziyaı",
-        "frequency": "yearly",
-        "target_months": [3],
-        "deadline_day": 31,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis"], "sectors": null }
-      },
-      {
-        "id": "kurumlar-vergisi",
-        "title": "Yıllık Kurumlar Vergisi Beyannamesi",
-        "institution": "Gelir İdaresi Başkanlığı (GİB)",
-        "portal_url": "https://dijital.gib.gov.tr",
-        "legal_basis": "5520 Sayılı Kurumlar Vergisi Kanunu Md. 14",
-        "description": "Limited ve Anonim şirketlerin yıllık kurum kazancı beyannamesi.",
-        "penalty_risk": "Özel Usulsüzlük ve Vergi Ziyaı",
-        "frequency": "yearly",
-        "target_months": [4],
-        "deadline_day": 30,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["ltd", "as"], "sectors": null }
-      },
-      {
-        "id": "sanayi-yillik-isletme-cetveli",
-        "title": "Yıllık İşletme Cetveli Bildirimi",
-        "institution": "Sanayi ve Teknoloji Bakanlığı",
-        "portal_url": "https://sanayisicil.sanayi.gov.tr",
-        "legal_basis": "6948 Sayılı Sanayi Sicil Kanunu Md. 5",
-        "description": "Sanayi siciline kayıtlı üretim işletmelerinin bir önceki yıla ait üretim ve kapasite bildirimi.",
-        "penalty_risk": "İdari Para Cezası",
-        "frequency": "yearly",
-        "target_months": [4],
-        "deadline_day": 30,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["uretim"] }
-      },
-      {
-        "id": "eticaret-etbis-bildirimi",
-        "title": "ETBİS Kayıt ve Faaliyet Bilgisi Kontrolü",
-        "institution": "T.C. Ticaret Bakanlığı",
-        "portal_url": "https://www.eticaret.gov.tr",
-        "legal_basis": "6563 Sayılı Elektronik Ticaret Kanunu",
-        "description": "E-ticaret faaliyetinde bulunan işletmelerin ETBİS kayıt ve bildirim kontrolü.",
-        "penalty_risk": "İdari Para Cezası",
-        "frequency": "yearly",
-        "target_months": [3],
-        "deadline_day": 31,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["eticaret"] }
-      },
-      {
-        "id": "insaat-sgk-iliskisizlik",
-        "title": "Asgari İşçilik ve SGK İlişiksizlik Kontrolü",
-        "institution": "Sosyal Güvenlik Kurumu (SGK)",
-        "portal_url": "https://e.sgk.gov.tr",
-        "legal_basis": "5510 Sayılı Kanun Md. 90",
-        "description": "İnşaat ve taahhüt işlerinde prim borcu ve asgari işçilik oranlarının periyodik kontrolü.",
-        "penalty_risk": "Teminat İadesi ve İskan Engeli",
-        "frequency": "quarterly",
-        "target_months": [3, 6, 9, 12],
-        "deadline_day": 30,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["insaat"] }
-      },
-      {
-        "id": "gida-tarim-isletme-kayit",
-        "title": "Gıda İşletmesi Kayıt/Onay ve Hijyen Kontrolü",
-        "institution": "Tarım ve Orman Bakanlığı",
-        "portal_url": "https://www.turkiye.gov.tr",
-        "legal_basis": "5996 Sayılı Veteriner Hizmetleri, Bitki Sağlığı, Gıda ve Yem Kanunu",
-        "description": "Gıda üretim ve satış işletmelerinin kayıt belgesi ve izlenebilirlik evraklarının kontrolü.",
-        "penalty_risk": "İdari Para Cezası ve Faaliyet Durdurma",
-        "frequency": "yearly",
-        "target_months": [5],
-        "deadline_day": 31,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["gida"] }
-      },
-      {
-        "id": "ticari-defter-noter-tasdiki",
-        "title": "Ticari Defter Açılış Tasdikleri",
-        "institution": "Noterlik / Ticaret Sicil",
-        "portal_url": "https://mersis.ticaret.gov.tr",
-        "legal_basis": "6102 Sayılı Türk Ticaret Kanunu Md. 64",
-        "description": "Gelecek hesap döneminde kullanılacak fiziki ticari defterlerin noter açılış tasdiki.",
-        "penalty_risk": "Defterlerin Delil Niteliğini Kaybetmesi",
-        "frequency": "yearly",
-        "target_months": [12],
-        "deadline_day": 31,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null }
-      },
-      {
-        "id": "saglik-uts-its-bildirimi",
-        "title": "ÜTS / İTS Stok ve Ürün Takip Bildirimi",
-        "institution": "TİTCK / Sağlık Bakanlığı",
-        "portal_url": "https://uts.saglik.gov.tr",
-        "legal_basis": "7223 Sayılı Ürün Güvenliği ve Teknik Düzenlemeler Kanunu",
-        "description": "Sağlık ve medikal işletmelerinin Ürün Takip Sistemi (ÜTS) ve İlaç Takip Sistemi (İTS) stok doğrulama bildirimi.",
-        "penalty_risk": "İdari Para Cezası ve Üst Limit Ruhsat Askısı",
-        "frequency": "quarterly",
-        "target_months": [3, 6, 9, 12],
-        "deadline_day": 30,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["saglik"] }
-      },
-      {
-        "id": "lojistik-u-etds-bildirimi",
-        "title": "U-ETDS Lojistik ve Taşımacılık Veri Bildirimi",
-        "institution": "T.C. Ulaştırma ve Altyapı Bakanlığı",
-        "portal_url": "https://uetds.uab.gov.tr",
-        "legal_basis": "Karayolu Taşıma Yönetmeliği Md. 40",
-        "description": "Karayolu eşya ve yolcu taşımacılığı yapan işletmelerin sefer ve yük verilerinin U-ETDS sistemine bildirimi.",
-        "penalty_risk": "Uyarma Cezası ve Yetki Belgesi İptal Riski",
-        "frequency": "monthly",
-        "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-        "deadline_day": 25,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["lojistik"] }
-      },
-      {
-        "id": "turizm-konaklama-vergisi",
-        "title": "Konaklama Vergisi ve TGA Payı Beyannamesi",
-        "institution": "Gelir İdaresi Başkanlığı (GİB) & TGA",
-        "portal_url": "https://dijital.gib.gov.tr",
-        "legal_basis": "7194 Sayılı Kanun Md. 34 & 7183 Sayılı TGA Kanunu",
-        "description": "Otel, motel, tatil köyü ve konaklama tesislerinin aylık konaklama vergisi ve TGA turizm payı beyanı.",
-        "penalty_risk": "Vergi Ziyaı ve Gecikme Zammı",
-        "frequency": "monthly",
-        "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-        "deadline_day": 26,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["turizm"] }
-      },
-      {
-        "id": "danismanlik-e-defter-berat",
-        "title": "E-Defter Berat Yükleme ve Zaman Damgası Kontrolü",
-        "institution": "Gelir İdaresi Başkanlığı (GİB)",
-        "portal_url": "https://edefter.gov.tr",
-        "legal_basis": "VUK Genel Tebliği Sıra No: 509 & 421",
-        "description": "E-Defter mükelleflerinin aylık veya 3 aylık yevmiye ve kebir defteri beratlarının GİB sistemine yüklenmesi.",
-        "penalty_risk": "Özel Usulsüzlük Cezası ve Defter Geçersizliği",
-        "frequency": "monthly",
-        "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-        "deadline_day": 30,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["danismanlik"] }
-      },
-      {
-        "id": "otomotiv-yetki-belgesi-kontrol",
-        "title": "İkinci El Motorlu Taşıt Ticareti Yetki Belgesi Kontrolü",
-        "institution": "T.C. Ticaret Bakanlığı (İETTS)",
-        "portal_url": "https://ietts.ticaret.gov.tr",
-        "legal_basis": "İkinci El Motorlu Kara Taşıtlarının Ticareti Hakkında Yönetmelik",
-        "description": "Otomotiv alım-satım galerilerinin İETTS yetki belgesi, mesleki yeterlilik ve stok kontrolü.",
-        "penalty_risk": "İdari Para Cezası ve İlan Verme Engeli",
-        "frequency": "yearly",
-        "target_months": [6],
-        "deadline_day": 30,
-        "shift_on_holiday": true,
-        "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["otomotiv"] }
-      }
+    const EMBEDDED_RULES = /*__EMBEDDED_RULES_JSON__*/[];
+    const EMBEDDED_SECTORS = /*__EMBEDDED_SECTORS_JSON__*/[];
+
+    const FALLBACK_SECTORS = [
+      { slug: 'hizmet', name: 'Hizmet / Yazılım', label: 'Hizmet / Yazılım', icon: '💻' },
+      { slug: 'eticaret', name: 'E-Ticaret', label: 'E-Ticaret', icon: '🛒' },
+      { slug: 'uretim', name: 'Sanayi ve Üretim', label: 'Sanayi ve Üretim', icon: '🏭' },
+      { slug: 'insaat', name: 'İnşaat ve Taahhüt', label: 'İnşaat ve Taahhüt', icon: '🏗️' },
+      { slug: 'gida', name: 'Gıda ve Tarım', label: 'Gıda ve Tarım', icon: '🍽️' },
+      { slug: 'saglik', name: 'Sağlık ve Medikal', label: 'Sağlık ve Medikal', icon: '🏥' },
+      { slug: 'lojistik', name: 'Lojistik ve Taşıma', label: 'Lojistik ve Taşıma', icon: '🚚' },
+      { slug: 'turizm', name: 'Turizm ve Konaklama', label: 'Turizm ve Konaklama', icon: '🏨' },
+      { slug: 'danismanlik', name: 'Mali Müşavirlik & Finans', label: 'Mali Müşavirlik & Finans', icon: '💼' },
+      { slug: 'otomotiv', name: 'Otomotiv & Galeri', label: 'Otomotiv & Galeri', icon: '🚗' }
     ];
 
-    let rules = EMBEDDED_DEMO_RULES;
+    let rules = Array.isArray(EMBEDDED_RULES) ? EMBEDDED_RULES : [];
+    let sectors = (Array.isArray(EMBEDDED_SECTORS) && EMBEDDED_SECTORS.length > 0) ? EMBEDDED_SECTORS : FALLBACK_SECTORS;
     let holidaysSet = new Set();
     let selectedSector = 'hizmet';
     let renderedTasks = [];
-    let completedSet = new Set(JSON.parse(localStorage.getItem('tr_uyum_done') || '[]'));
+    let externalLoadAttempted = false;
+    let externalLoadError = false;
+
+    function loadCompletedSet() {
+      try {
+        const raw = localStorage.getItem('tr_uyum_done');
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    let completedSet = loadCompletedSet();
+
+    function escapeHtml(str) {
+      if (str == null) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeHttpsUrl(url) {
+      return (typeof url === 'string' && /^https:\/\/[^\s"'<>]+$/.test(url)) ? url : null;
+    }
+
+    function escapeICS(str) {
+      if (str == null) return '';
+      return String(str)
+        .replace(/\\/g, '\\\\')
+        .replace(/\r\n|\r|\n/g, '\\n')
+        .replace(/;/g, '\\;')
+        .replace(/,/g, '\\,');
+    }
+
+    function renderSectorPills() {
+      const container = document.getElementById('sectorPills');
+      const labelEl = document.getElementById('sectorPillsLabel');
+      if (!Array.isArray(sectors) || sectors.length === 0) {
+        sectors = FALLBACK_SECTORS;
+      }
+      if (!sectors.some(s => s && s.slug === selectedSector)) {
+        selectedSector = sectors[0].slug;
+      }
+      if (labelEl) {
+        labelEl.textContent = `Sektörel Faaliyet Alanı Seçimi (${sectors.length} Sektör):`;
+      }
+      if (!container) return;
+      container.innerHTML = sectors.map(s => {
+        const slug = String(s.slug || '');
+        const label = String(s.label || s.name || slug);
+        const icon = String(s.icon || '');
+        const isActive = slug === selectedSector;
+        return `<button type="button" class="sector-pill${isActive ? ' active' : ''}" data-sector="${escapeHtml(slug)}">${icon ? `${escapeHtml(icon)} ` : ''}${escapeHtml(label)}</button>`;
+      }).join('');
+    }
 
     async function loadExternalRules() {
+      let rulesFetchOk = false;
       try {
         const cacheBuster = `?v=${Date.now()}`;
         const loc = window.location;
-        const baseUrl = loc.origin + loc.pathname.substring(0, loc.pathname.lastIndexOf('/') + 1);
-        const [rulesRes, holidaysRes] = await Promise.all([
+        const baseUrl = (loc.origin && loc.origin !== 'null')
+          ? (loc.origin + loc.pathname.substring(0, loc.pathname.lastIndexOf('/') + 1))
+          : '';
+        const [rulesRes, holidaysRes, sectorsRes] = await Promise.allSettled([
           fetch(`${baseUrl}data/rules.json${cacheBuster}`),
-          fetch(`${baseUrl}data/holidays.json${cacheBuster}`)
+          fetch(`${baseUrl}data/holidays.json${cacheBuster}`),
+          fetch(`${baseUrl}data/sectors.json${cacheBuster}`)
         ]);
-        if (rulesRes && rulesRes.ok) {
-          const fetched = await rulesRes.json();
-          if (Array.isArray(fetched) && fetched.length > 0) {
-            rules = fetched;
+
+        if (rulesRes.status === 'fulfilled' && rulesRes.value && rulesRes.value.ok) {
+          try {
+            const fetched = await rulesRes.value.json();
+            if (Array.isArray(fetched) && fetched.length > 0) {
+              rules = fetched;
+              rulesFetchOk = true;
+            }
+          } catch (err) {
+            console.warn("rules.json ayrıştırılamadı", err);
           }
         }
-        if (holidaysRes && holidaysRes.ok) {
-          const hList = await holidaysRes.json();
-          if (Array.isArray(hList)) {
-            holidaysSet = new Set(hList);
+
+        if (holidaysRes.status === 'fulfilled' && holidaysRes.value && holidaysRes.value.ok) {
+          try {
+            const hList = await holidaysRes.value.json();
+            if (Array.isArray(hList)) {
+              holidaysSet = new Set(hList);
+            }
+          } catch (err) {
+            console.warn("holidays.json ayrıştırılamadı", err);
+          }
+        }
+
+        if (sectorsRes.status === 'fulfilled' && sectorsRes.value && sectorsRes.value.ok) {
+          try {
+            const sList = await sectorsRes.value.json();
+            if (Array.isArray(sList) && sList.length > 0) {
+              sectors = sList;
+            }
+          } catch (err) {
+            console.warn("sectors.json ayrıştırılamadı", err);
           }
         }
       } catch (e) {
-        console.warn("Harici veri yüklenemedi, yerel varsayılan demo verisiyle devam ediliyor", e);
+        console.warn("Harici veri yüklenemedi", e);
       }
+
+      externalLoadAttempted = true;
+      externalLoadError = !rulesFetchOk && (!Array.isArray(rules) || rules.length === 0);
+      renderSectorPills();
       render();
     }
 
-    function selectSector(sector, btn) {
+    function selectSector(sector) {
       selectedSector = sector;
-      document.querySelectorAll('.sector-pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll('.sector-pill').forEach(p => {
+        p.classList.toggle('active', p.getAttribute('data-sector') === sector);
+      });
       render();
     }
 
@@ -534,48 +402,72 @@
     function toggleTask(uid) {
       if (completedSet.has(uid)) completedSet.delete(uid);
       else completedSet.add(uid);
-      localStorage.setItem('tr_uyum_done', JSON.stringify([...completedSet]));
+      try {
+        localStorage.setItem('tr_uyum_done', JSON.stringify([...completedSet]));
+      } catch (e) {
+        console.warn("Tamamlama durumu kaydedilemedi", e);
+      }
       render();
     }
 
     function render() {
       const yearEl = document.getElementById('year');
       const cTypeEl = document.getElementById('companyType');
+      const empEl = document.getElementById('employeeCount');
+      const vehicleEl = document.getElementById('hasVehicle');
       const searchEl = document.getElementById('searchInput');
+      const warningBannerEl = document.getElementById('dataWarningBanner');
 
       const year = yearEl ? (parseInt(yearEl.value, 10) || 2026) : 2026;
       const cType = cTypeEl ? cTypeEl.value : 'ltd';
-      const query = searchEl ? searchEl.value.toLowerCase().trim() : '';
+      const rawEmp = empEl ? parseInt(empEl.value, 10) : 1;
+      const empCount = Number.isNaN(rawEmp) ? 0 : Math.max(0, rawEmp);
+      const hasVehicle = vehicleEl ? vehicleEl.value === 'yes' : true;
+      const query = searchEl ? searchEl.value.toLocaleLowerCase('tr-TR').trim() : '';
 
-      renderedTasks = [];
-      if (!Array.isArray(rules) || !rules.length) {
-        rules = EMBEDDED_DEMO_RULES;
+      const hasRules = Array.isArray(rules) && rules.length > 0;
+      if (warningBannerEl) {
+        warningBannerEl.style.display = (externalLoadAttempted && !hasRules) ? 'block' : 'none';
       }
 
-      rules.forEach(r => {
-        if (!r.filters || !r.filters.company_types || !Array.isArray(r.filters.company_types)) return;
-        if (!r.filters.company_types.includes(cType)) return;
-        if (r.filters.sectors && Array.isArray(r.filters.sectors) && !r.filters.sectors.includes(selectedSector)) return;
+      renderedTasks = [];
 
-        if (!Array.isArray(r.target_months)) return;
+      if (hasRules) {
+        rules.forEach(r => {
+          if (!r || !r.filters || !Array.isArray(r.filters.company_types)) return;
+          if (!r.filters.company_types.includes(cType)) return;
+          if (r.filters.sectors && Array.isArray(r.filters.sectors) && !r.filters.sectors.includes(selectedSector)) return;
+          if (r.filters.min_employees != null && empCount < r.filters.min_employees) return;
+          if (r.filters.requires_vehicle === true && !hasVehicle) return;
 
-        r.target_months.forEach(m => {
-          const maxD = new Date(year, m, 0).getDate();
-          const day = Math.min(r.deadline_day || 30, maxD);
-          const orig = `${year}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-          const due = r.shift_on_holiday ? shiftBusinessDay(orig) : orig;
-          const uid = `${r.id}-${due}`;
+          if (!Array.isArray(r.target_months)) return;
 
-          if (query && !`${r.title} ${r.institution} ${r.description || ''}`.toLowerCase().includes(query)) return;
+          const searchTarget = `${r.title || ''} ${r.institution || ''} ${r.description || ''}`.toLocaleLowerCase('tr-TR');
+          if (query && !searchTarget.includes(query)) return;
 
-          renderedTasks.push({
-            uid, title: r.title, institution: r.institution, portal_url: r.portal_url,
-            legal_basis: r.legal_basis || 'İlgili Mevzuat', description: r.description || '',
-            penalty_risk: r.penalty_risk || 'Yasal Yaptırım',
-            isSectorSpecific: Boolean(r.filters.sectors), orig, due, shifted: orig !== due
+          r.target_months.forEach(m => {
+            const maxD = new Date(year, m, 0).getDate();
+            const day = Math.min(r.deadline_day || 30, maxD);
+            const orig = `${year}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const due = r.shift_on_holiday ? shiftBusinessDay(orig) : orig;
+            const uid = `${r.id}-${due}`;
+
+            renderedTasks.push({
+              uid,
+              title: r.title || '',
+              institution: r.institution || '',
+              portal_url: r.portal_url || '',
+              legal_basis: r.legal_basis || 'İlgili Mevzuat',
+              description: r.description || '',
+              penalty_risk: r.penalty_risk || 'Yasal Yaptırım',
+              isSectorSpecific: Boolean(r.filters.sectors),
+              orig,
+              due,
+              shifted: orig !== due
+            });
           });
         });
-      });
+      }
 
       renderedTasks.sort((a, b) => a.due.localeCompare(b.due));
       const doneCount = renderedTasks.filter(t => completedSet.has(t.uid)).length;
@@ -592,12 +484,31 @@
 
       if (!taskGridEl) return;
 
+      if (!hasRules) {
+        if (!externalLoadAttempted) {
+          taskGridEl.innerHTML = `
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:2rem 1.5rem; text-align:center; color:var(--muted);">
+              <strong style="font-size:1rem; color:var(--text); display:block;">Mevzuat Verileri Yükleniyor...</strong>
+            </div>
+          `;
+        } else {
+          taskGridEl.innerHTML = `
+            <div style="background:var(--warn-bg); border:1px solid #f59e0b; border-radius:12px; padding:2rem 1.5rem; text-align:center; color:var(--warn-text);">
+              <div style="font-size:2rem; margin-bottom:0.5rem;">⚠️</div>
+              <strong style="font-size:1.05rem; display:block; margin-bottom:0.35rem;">Mevzuat Kuralları Yüklenemedi</strong>
+              <span>Harici kural dosyası (<code>data/rules.json</code>) yüklenemedi ve gömülü kural listesi boş. Lütfen sayfayı bir HTTP sunucusu üzerinden açın veya derlenmiş sürümü kullanın.</span>
+            </div>
+          `;
+        }
+        return;
+      }
+
       if (!renderedTasks.length) {
         taskGridEl.innerHTML = `
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:2.5rem 1.5rem; text-align:center; color:var(--muted);">
             <div style="font-size:2rem; margin-bottom:0.5rem;">🔍</div>
             <strong style="font-size:1.05rem; color:var(--text); display:block; margin-bottom:0.3rem;">Aradığınız Kriterlere Uygun Yükümlülük Bulunamadı</strong>
-            <span>Lütfen arama terimini temizleyiniz veya farklı bir şirket türü / sektör seçiniz.</span>
+            <span>Lütfen arama terimini temizleyiniz veya şirket türü, çalışan sayısı, araç durumu / sektör seçimini kontrol ediniz.</span>
           </div>
         `;
         return;
@@ -605,26 +516,30 @@
 
       taskGridEl.innerHTML = renderedTasks.map(t => {
         const isDone = completedSet.has(t.uid);
+        const safeUrl = safeHttpsUrl(t.portal_url);
+        const portalHtml = safeUrl
+          ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Resmi Başvuru Ekranı ↗</a>`
+          : '';
         return `
           <div class="task-row ${isDone ? 'done' : ''}">
-            <input type="checkbox" class="check-box" ${isDone ? 'checked' : ''} onchange="toggleTask('${t.uid}')" />
+            <input type="checkbox" class="check-box" data-uid="${escapeHtml(t.uid)}" ${isDone ? 'checked' : ''} />
             <div class="task-body">
               <div class="badges">
-                <span class="badge">${t.institution}</span>
+                <span class="badge">${escapeHtml(t.institution)}</span>
                 ${t.isSectorSpecific ? '<span class="badge sector-only">★ Sektöre Özel Zorunluluk</span>' : ''}
                 ${t.shifted ? '<span class="badge warn">İş Günü / Tatil Kaydırmalı</span>' : ''}
               </div>
-              <h3>${t.title}</h3>
-              <p class="task-desc">${t.description}</p>
+              <h3>${escapeHtml(t.title)}</h3>
+              <p class="task-desc">${escapeHtml(t.description)}</p>
               <div class="legal-line">
-                <span><strong>Dayanak:</strong> ${t.legal_basis}</span>
-                <span><strong>Risk:</strong> ${t.penalty_risk}</span>
-                <a href="${t.portal_url}" target="_blank" rel="noopener">Resmi Başvuru Ekranı ↗</a>
+                <span><strong>Dayanak:</strong> ${escapeHtml(t.legal_basis)}</span>
+                <span><strong>Risk:</strong> ${escapeHtml(t.penalty_risk)}</span>
+                ${portalHtml}
               </div>
             </div>
             <div class="date-col">
-              <span class="due-date ${t.shifted ? 'shifted' : ''}">${t.due}</span>
-              ${t.shifted ? `<div style="font-size:0.75rem; color:var(--warn-text); margin-top:0.25rem;">Aslı: ${t.orig}</div>` : ''}
+              <span class="due-date ${t.shifted ? 'shifted' : ''}">${escapeHtml(t.due)}</span>
+              ${t.shifted ? `<div style="font-size:0.75rem; color:var(--warn-text); margin-top:0.25rem;">Aslı: ${escapeHtml(t.orig)}</div>` : ''}
             </div>
           </div>
         `;
@@ -633,17 +548,38 @@
 
     function exportICS() {
       if (!renderedTasks.length) return;
+      const now = new Date();
+      const dtStamp = now.getUTCFullYear()
+        + String(now.getUTCMonth() + 1).padStart(2, '0')
+        + String(now.getUTCDate()).padStart(2, '0')
+        + 'T'
+        + String(now.getUTCHours()).padStart(2, '0')
+        + String(now.getUTCMinutes()).padStart(2, '0')
+        + String(now.getUTCSeconds()).padStart(2, '0')
+        + 'Z';
+
       let ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//TR Uyum Paneli//TR\r\n";
       renderedTasks.forEach(t => {
-        const dt = t.due.replace(/-/g, '');
-        ics += `BEGIN:VEVENT\r\nUID:${t.uid}@truyum\r\nDTSTART;VALUE=DATE:${dt}\r\nSUMMARY:[Resmi] ${t.title}\r\nDESCRIPTION:${t.description} | Dayanak: ${t.legal_basis} | Portal: ${t.portal_url}\r\nEND:VEVENT\r\n`;
+        const dtStart = t.due.replace(/-/g, '');
+        const [dy, dm, dd] = t.due.split('-').map(Number);
+        const nextDay = new Date(Date.UTC(dy, dm - 1, dd + 1));
+        const dtEnd = nextDay.getUTCFullYear()
+          + String(nextDay.getUTCMonth() + 1).padStart(2, '0')
+          + String(nextDay.getUTCDate()).padStart(2, '0');
+        const safeUrl = safeHttpsUrl(t.portal_url);
+        const descRaw = `${t.description} | Dayanak: ${t.legal_basis}${safeUrl ? ` | Portal: ${safeUrl}` : ''}`;
+
+        ics += `BEGIN:VEVENT\r\nUID:${escapeICS(t.uid)}@truyum\r\nDTSTAMP:${dtStamp}\r\nDTSTART;VALUE=DATE:${dtStart}\r\nDTEND;VALUE=DATE:${dtEnd}\r\nSUMMARY:${escapeICS(`[Resmi] ${t.title}`)}\r\nDESCRIPTION:${escapeICS(descRaw)}\r\nEND:VEVENT\r\n`;
       });
       ics += "END:VCALENDAR\r\n";
+
+      const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+      a.href = url;
       const year = document.getElementById('year') ? document.getElementById('year').value : '2026';
       a.download = `tr-mevzuat-${selectedSector}-${year}.ics`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function exportCSV() {
@@ -652,32 +588,57 @@
       csvContent += "Sıra No;Son Beyan Tarihi;Orijinal Tarih;Tatil Kaydırmalı mı;Sorumlu Kurum;Yükümlülük / Beyanname Adı;Açıklama;Kanun Dayanağı;Ceza Riski;Portal Adresi\r\n";
 
       renderedTasks.forEach((t, idx) => {
-        const cleanTitle = `"${t.title.replace(/"/g, '""')}"`;
-        const cleanDesc = `"${t.description.replace(/"/g, '""')}"`;
-        const cleanLegal = `"${t.legal_basis.replace(/"/g, '""')}"`;
-        const cleanRisk = `"${t.penalty_risk.replace(/"/g, '""')}"`;
-        const cleanInst = `"${t.institution.replace(/"/g, '""')}"`;
+        const cleanTitle = `"${String(t.title || '').replace(/"/g, '""')}"`;
+        const cleanDesc = `"${String(t.description || '').replace(/"/g, '""')}"`;
+        const cleanLegal = `"${String(t.legal_basis || '').replace(/"/g, '""')}"`;
+        const cleanRisk = `"${String(t.penalty_risk || '').replace(/"/g, '""')}"`;
+        const cleanInst = `"${String(t.institution || '').replace(/"/g, '""')}"`;
         const isShifted = t.shifted ? "Evet (Sonraki İş Günü)" : "Hayır";
+        const safeUrl = safeHttpsUrl(t.portal_url) || '';
 
-        csvContent += `${idx + 1};${t.due};${t.orig};${isShifted};${cleanInst};${cleanTitle};${cleanDesc};${cleanLegal};${cleanRisk};${t.portal_url}\r\n`;
+        csvContent += `${idx + 1};${t.due};${t.orig};${isShifted};${cleanInst};${cleanTitle};${cleanDesc};${cleanLegal};${cleanRisk};${safeUrl}\r\n`;
       });
 
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       const year = document.getElementById('year') ? document.getElementById('year').value : '2026';
       a.download = `mevzuat-takvimi-${selectedSector}-${year}.csv`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function initApp() {
+      const sectorPillsEl = document.getElementById('sectorPills');
+      if (sectorPillsEl) {
+        sectorPillsEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.sector-pill[data-sector]');
+          if (!btn) return;
+          const slug = btn.getAttribute('data-sector');
+          if (slug) selectSector(slug);
+        });
+      }
+
+      const taskGridEl = document.getElementById('taskGrid');
+      if (taskGridEl) {
+        taskGridEl.addEventListener('change', (e) => {
+          const cb = e.target.closest('input.check-box[data-uid]');
+          if (!cb) return;
+          const uid = cb.getAttribute('data-uid');
+          if (uid) toggleTask(uid);
+        });
+      }
+
+      renderSectorPills();
+      render();
+      loadExternalRules();
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => {
-        render();
-        loadExternalRules();
-      });
+      document.addEventListener('DOMContentLoaded', initApp);
     } else {
-      render();
-      loadExternalRules();
+      initApp();
     }
   </script>
 </body>
