@@ -242,7 +242,7 @@ mod tests {
         assert!(html.contains("&lt;script&gt;alert(1)&lt;/script&gt;"));
         assert!(!html.contains("javascript:alert(1)"));
         assert!(html.contains("href=\"https://dijital.gib.gov.tr\""));
-        assert!(html.contains("Ayın son günü (Şubat'ta 28/29)"));
+        assert!(html.contains("Ayın son günü (Şubat&#39;ta 28/29)"));
         assert!(!html.contains("30. günü"));
     }
 }
