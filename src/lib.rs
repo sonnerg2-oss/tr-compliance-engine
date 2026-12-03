@@ -1,7 +1,7 @@
 use chrono::{Datelike, Duration, NaiveDate, Weekday};
 use icu_calendar::{islamic::IslamicCivil, Date};
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct SectorInfo {
@@ -11,12 +11,23 @@ pub struct SectorInfo {
     pub icon: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DeadlineOverride {
+    pub rule_id: String,
+    pub year: i32,
+    pub month: u32,
+    pub new_due_date: String,
+    pub reason: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct OverridesConfig {
     #[serde(default)]
     pub administrative_holidays: Vec<String>,
     #[serde(default)]
     pub excluded_holidays: Vec<String>,
+    #[serde(default)]
+    pub deadline_overrides: Vec<DeadlineOverride>,
     pub notes: Option<String>,
 }
 
@@ -26,6 +37,24 @@ pub enum CompanyType {
     Sahis,
     Ltd,
     As,
+}
+
+impl CompanyType {
+    pub fn slug(&self) -> &'static str {
+        match self {
+            CompanyType::Sahis => "sahis",
+            CompanyType::Ltd => "ltd",
+            CompanyType::As => "as",
+        }
+    }
+
+    pub fn display_name(&self) -> &'static str {
+        match self {
+            CompanyType::Sahis => "Şahıs Şirketi",
+            CompanyType::Ltd => "Limited Şirket (Ltd.)",
+            CompanyType::As => "Anonim Şirket (A.Ş.)",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -57,6 +86,9 @@ impl ComplianceRule {
         let last_day = days_in_month(year, month)?;
         let day = std::cmp::min(self.deadline_day, last_day);
         let orig = NaiveDate::from_ymd_opt(year, month, day)?;
+        if let Some((ov_date, _)) = engine.get_deadline_override(&self.id, year, month) {
+            return Some((orig, ov_date));
+        }
         let due = if self.shift_on_holiday {
             engine.next_business_day(orig)
         } else {
@@ -64,6 +96,27 @@ impl ComplianceRule {
         };
         Some((orig, due))
     }
+}
+
+pub fn escape_ics(input: &str) -> String {
+    let mut escaped = String::with_capacity(input.len());
+    let mut chars = input.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' => escaped.push_str("\\\\"),
+            '\r' => {
+                if chars.peek() == Some(&'\n') {
+                    chars.next();
+                }
+                escaped.push_str("\\n");
+            }
+            '\n' => escaped.push_str("\\n"),
+            ';' => escaped.push_str("\\;"),
+            ',' => escaped.push_str("\\,"),
+            _ => escaped.push(c),
+        }
+    }
+    escaped
 }
 
 pub fn escape_html(input: &str) -> String {
@@ -106,26 +159,42 @@ pub fn days_in_month(year: i32, month: u32) -> Option<u32> {
 pub struct CenturyHolidayEngine {
     pub manual_overrides: HashSet<NaiveDate>,
     pub excluded_holidays: HashSet<NaiveDate>,
+    pub deadline_overrides: HashMap<(String, i32, u32), (NaiveDate, Option<String>)>,
 }
 
 impl CenturyHolidayEngine {
     pub fn new(manual_overrides: Vec<NaiveDate>) -> Self {
-        Self {
-            manual_overrides: manual_overrides.into_iter().collect(),
-            excluded_holidays: HashSet::new(),
-        }
+        Self::with_all_overrides(manual_overrides, Vec::new(), Vec::new())
     }
 
     pub fn with_exclusions(manual_overrides: Vec<NaiveDate>, excluded_holidays: Vec<NaiveDate>) -> Self {
+        Self::with_all_overrides(manual_overrides, excluded_holidays, Vec::new())
+    }
+
+    pub fn with_all_overrides(
+        manual_overrides: Vec<NaiveDate>,
+        excluded_holidays: Vec<NaiveDate>,
+        deadline_overrides: Vec<DeadlineOverride>,
+    ) -> Self {
+        let mut override_map = HashMap::new();
+        for ov in deadline_overrides {
+            if (1..=12).contains(&ov.month) {
+                if let Ok(d) = NaiveDate::parse_from_str(&ov.new_due_date, "%Y-%m-%d") {
+                    override_map.insert((ov.rule_id, ov.year, ov.month), (d, ov.reason));
+                }
+            }
+        }
         Self {
             manual_overrides: manual_overrides.into_iter().collect(),
             excluded_holidays: excluded_holidays.into_iter().collect(),
+            deadline_overrides: override_map,
         }
     }
 
     pub fn from_overrides_file(path: &str) -> Self {
         let mut manual = Vec::new();
         let mut excluded = Vec::new();
+        let mut deadline_ovs = Vec::new();
         if let Ok(raw) = std::fs::read_to_string(path) {
             if let Ok(cfg) = serde_json::from_str::<OverridesConfig>(&raw) {
                 for s in cfg.administrative_holidays {
@@ -138,9 +207,21 @@ impl CenturyHolidayEngine {
                         excluded.push(d);
                     }
                 }
+                deadline_ovs = cfg.deadline_overrides;
             }
         }
-        Self::with_exclusions(manual, excluded)
+        Self::with_all_overrides(manual, excluded, deadline_ovs)
+    }
+
+    pub fn get_deadline_override(
+        &self,
+        rule_id: &str,
+        year: i32,
+        month: u32,
+    ) -> Option<(NaiveDate, Option<&str>)> {
+        self.deadline_overrides
+            .get(&(rule_id.to_string(), year, month))
+            .map(|(d, r)| (*d, r.as_deref()))
     }
 
     pub fn get_holidays_for_year(&self, year: i32) -> HashSet<NaiveDate> {
@@ -338,6 +419,63 @@ mod tests {
     }
 
     #[test]
+    fn test_deadline_override_takes_precedence() {
+        let ov = DeadlineOverride {
+            rule_id: "kdv-1-beyannamesi".into(),
+            year: 2026,
+            month: 3,
+            new_due_date: "2026-04-06".into(),
+            reason: Some("Resmi sure uzatimi".into()),
+        };
+        let engine = CenturyHolidayEngine::with_all_overrides(vec![], vec![], vec![ov]);
+        let rule = ComplianceRule {
+            id: "kdv-1-beyannamesi".into(),
+            title: "KDV 1".into(),
+            institution: "GIB".into(),
+            portal_url: "https://dijital.gib.gov.tr".into(),
+            legal_basis: None,
+            description: None,
+            penalty_risk: None,
+            frequency: "monthly".into(),
+            target_months: vec![2, 3],
+            deadline_day: 28,
+            shift_on_holiday: true,
+            filters: RuleFilter {
+                company_types: vec![CompanyType::Ltd],
+                sectors: None,
+                min_employees: None,
+                requires_vehicle: None,
+            },
+        };
+
+        // Override applies to March 2026
+        let (orig_mar, due_mar) = rule.due_date_for(2026, 3, &engine).unwrap();
+        assert_eq!(orig_mar, NaiveDate::from_ymd_opt(2026, 3, 28).unwrap());
+        assert_eq!(due_mar, NaiveDate::from_ymd_opt(2026, 4, 6).unwrap());
+        assert_eq!(
+            engine.get_deadline_override("kdv-1-beyannamesi", 2026, 3),
+            Some((
+                NaiveDate::from_ymd_opt(2026, 4, 6).unwrap(),
+                Some("Resmi sure uzatimi")
+            ))
+        );
+
+        // No override for February 2026 -> 2026-02-28 (Saturday) shifts to Monday 2026-03-02
+        let (orig_feb, due_feb) = rule.due_date_for(2026, 2, &engine).unwrap();
+        assert_eq!(orig_feb, NaiveDate::from_ymd_opt(2026, 2, 28).unwrap());
+        assert_eq!(due_feb, NaiveDate::from_ymd_opt(2026, 3, 2).unwrap());
+    }
+
+    #[test]
+    fn test_escape_ics_rfc5545() {
+        let raw = "Vergi; SGK, Beyan\\Ödeme\r\nSatir2\rSatir3\nSatir4";
+        assert_eq!(
+            escape_ics(raw),
+            "Vergi\\; SGK\\, Beyan\\\\Ödeme\\nSatir2\\nSatir3\\nSatir4"
+        );
+    }
+
+    #[test]
     fn test_escape_html_and_safe_url() {
         let esc = escape_html("<script>&\"'</script>");
         assert_eq!(esc, "&lt;script&gt;&amp;&quot;&#39;&lt;/script&gt;");
@@ -351,6 +489,11 @@ mod tests {
     fn test_rules_sectors_sources_overrides_integrity() {
         let rules_raw = fs::read_to_string("data/rules.json").unwrap();
         let rules: Vec<ComplianceRule> = serde_json::from_str(&rules_raw).unwrap();
+        assert!(
+            rules.len() >= 30,
+            "Beklenen en az 30 kural, mevcut: {}",
+            rules.len()
+        );
 
         let sectors_raw = fs::read_to_string("data/sectors.json").unwrap();
         let sectors: Vec<SectorInfo> = serde_json::from_str(&sectors_raw).unwrap();
@@ -358,6 +501,14 @@ mod tests {
 
         let mut rule_ids = HashSet::new();
         for r in rules {
+            assert!(
+                !r.id.is_empty()
+                    && r.id
+                        .bytes()
+                        .all(|b| matches!(b, b'a'..=b'z' | b'0'..=b'9' | b'-')),
+                "Invalid rule id format: {}",
+                r.id
+            );
             assert!(rule_ids.insert(r.id.clone()), "Duplicate rule id: {}", r.id);
             assert!(is_safe_https_url(&r.portal_url), "Unsafe URL: {}", r.portal_url);
             assert!(r.deadline_day >= 1 && r.deadline_day <= 31);
@@ -383,6 +534,23 @@ mod tests {
                 NaiveDate::parse_from_str(d, "%Y-%m-%d").is_ok(),
                 "Invalid override date: {}",
                 d
+            );
+        }
+        for ov in &overrides_cfg.deadline_overrides {
+            assert!(
+                rule_ids.contains(&ov.rule_id),
+                "Unknown deadline_override rule_id: {}",
+                ov.rule_id
+            );
+            assert!(
+                (1..=12).contains(&ov.month),
+                "Invalid deadline_override month: {}",
+                ov.month
+            );
+            assert!(
+                NaiveDate::parse_from_str(&ov.new_due_date, "%Y-%m-%d").is_ok(),
+                "Invalid deadline_override date: {}",
+                ov.new_due_date
             );
         }
 

@@ -28,6 +28,21 @@
     .logo-box { background: var(--primary); color: #fff; font-weight: 800; padding: 0.45rem 0.7rem; border-radius: 8px; font-size: 0.95rem; }
     .live-status { font-size: 0.78rem; background: #dcfce7; color: #166534; padding: 0.25rem 0.65rem; border-radius: 99px; font-weight: 600; white-space: nowrap; }
     main { max-width: 1120px; margin: 1.25rem auto; padding: 0 1rem; }
+    .profile-bar { margin-bottom: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }
+    .profile-bar-left { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; flex: 1; min-width: 240px; }
+    .profile-bar-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+    .profile-select { width: auto; min-width: 210px; max-width: 320px; padding: 0.45rem 0.75rem; font-size: 0.9rem; font-weight: 600; }
+    .profile-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .profile-save-form { display: none; align-items: center; gap: 0.45rem; flex-wrap: wrap; width: 100%; padding-top: 0.65rem; border-top: 1px dashed var(--border); }
+    .profile-save-form.open { display: flex; }
+    .profile-name-input { flex: 1; min-width: 200px; max-width: 320px; padding: 0.45rem 0.75rem; font-size: 0.9rem; }
+    .btn-profile { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.45rem 0.8rem; border-radius: 8px; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+    .btn-profile:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+    .btn-profile-confirm { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-profile-confirm:hover:not(:disabled) { background: #1d4ed8; color: #fff; }
+    .btn-profile-del { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+    .btn-profile-del:hover:not(:disabled) { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+    .btn-profile:disabled { opacity: 0.45; cursor: not-allowed; }
     .sector-pills-wrap { margin-bottom: 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; }
     .sector-pills-label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 0.6rem; letter-spacing: 0.03em; }
     .sector-pills { display: flex; flex-wrap: wrap; gap: 0.55rem; }
@@ -50,6 +65,8 @@
     .badge { font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 6px; background: #f1f5f9; color: #334155; }
     .badge.sector-only { background: var(--sector-bg); color: var(--sector-text); }
     .badge.warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge.extended { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+    .extension-note { margin: 0 0 0.6rem 0; font-size: 0.83rem; color: #6b21a8; background: #faf5ff; border-left: 3px solid #9333ea; padding: 0.35rem 0.65rem; border-radius: 0 6px 6px 0; }
     .task-body h3 { margin: 0 0 0.3rem 0; font-size: 1.02rem; line-height: 1.4; }
     .task-desc { margin: 0 0 0.6rem 0; font-size: 0.88rem; color: var(--muted); }
     .legal-line { font-size: 0.8rem; color: #475569; display: flex; gap: 0.85rem; flex-wrap: wrap; }
@@ -57,10 +74,32 @@
     .date-col { text-align: right; min-width: 140px; }
     .due-date { display: inline-block; font-weight: 700; font-size: 0.92rem; padding: 0.35rem 0.75rem; border-radius: 8px; background: #e0f2fe; color: #0369a1; white-space: nowrap; }
     .due-date.shifted { background: var(--warn-bg); color: var(--warn-text); }
-    .btn-export { background: var(--accent); color: #fff; border: none; padding: 0.65rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 0.35rem; }
+    .due-date.extended { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .btn-export { background: var(--accent); color: #fff; border: none; padding: 0.65rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; -webkit-appearance: none; display: inline-flex; align-items: center; gap: 0.35rem; text-decoration: none; font-size: 0.88rem; }
+    .btn-subscribe { background: #7c3aed; }
+    .btn-subscribe:hover { background: #6d28d9; }
     .btn-excel { background: #0284c7; }
     .btn-excel:hover { background: #0369a1; }
+    .btn-embed { background: #334155; }
+    .btn-embed:hover { background: #1e293b; }
     .btn-export:active { opacity: 0.85; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 50; display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 560px; padding: 1.35rem; box-shadow: 0 20px 25px -5px rgba(15,23,42,0.18); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.85rem; }
+    .modal-header h3 { margin: 0; font-size: 1.08rem; color: var(--text); }
+    .modal-close { background: transparent; border: 1px solid var(--border); border-radius: 8px; width: 32px; height: 32px; font-size: 1rem; cursor: pointer; color: var(--muted); }
+    .modal-close:hover { background: var(--bg); color: var(--text); }
+    .modal-field-row { display: flex; gap: 0.5rem; align-items: stretch; margin: 0.65rem 0; }
+    .modal-field-row input { flex: 1; font-size: 0.88rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .modal-textarea { width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.84rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #f8fafc; color: var(--text); resize: vertical; }
+    .modal-note { font-size: 0.82rem; color: var(--muted); margin: 0.75rem 0 0 0; line-height: 1.45; }
+    body.embed-mode header,
+    body.embed-mode #demoBanner,
+    body.embed-mode .profile-bar,
+    body.embed-mode .architecture-section,
+    body.embed-mode footer { display: none !important; }
+    body.embed-mode main { margin: 0.75rem auto; }
     footer { max-width: 1120px; margin: 2rem auto; padding: 1rem 1.25rem; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); }
 
     /* Mobile Responsive Optimizations (< 640px) */
@@ -106,6 +145,13 @@
         gap: 0.5rem !important;
         padding: 0.75rem 1rem !important;
       }
+      .profile-bar { padding: 0.85rem 1rem; }
+      .profile-bar-left { width: 100%; }
+      .profile-select { width: 100%; max-width: none; }
+      .profile-actions { width: 100%; }
+      .profile-actions .btn-profile { flex: 1; text-align: center; }
+      .profile-name-input { max-width: none; width: 100%; }
+      .modal-field-row { flex-direction: column; }
     }
   </style>
 </head>
@@ -122,8 +168,10 @@
       <div class="nav-header-right">
         <span class="live-status">● Otonom Tarayıcı Aktif</span>
         <div class="export-btns-group" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button class="btn-export" onclick="exportICS()">📅 Google Takvim (.ics)</button>
-          <button class="btn-export btn-excel" onclick="exportCSV()">📊 Excel / CSV İndir</button>
+          <button type="button" class="btn-export" onclick="exportICS()">📅 Google Takvim (.ics)</button>
+          <button type="button" class="btn-export btn-subscribe" onclick="openSubscribeModal()">🔄 Canlı Takvim Abone Ol</button>
+          <button type="button" class="btn-export btn-excel" onclick="exportCSV()">📊 Excel / CSV İndir</button>
+          <button type="button" class="btn-export btn-embed" onclick="openEmbedModal()">🔗 Sitene Ekle (Embed)</button>
         </div>
       </div>
     </div>
@@ -135,6 +183,21 @@
     </div>
     <div id="dataWarningBanner" style="display:none; background: var(--warn-bg); border: 1px solid #f59e0b; color: var(--warn-text); border-radius: 10px; padding: 0.9rem 1.25rem; margin-bottom: 1.25rem; font-size: 0.9rem;">
       <strong>⚠️ Harici Veri Yüklenemedi:</strong> <code>data/rules.json</code> dosyasına ulaşılamadı ve gömülü kural verisi bulunamadı. Lütfen uygulamayı bir web sunucusu üzerinden açın veya derlenmiş çıktıyı kullanın.
+    </div>
+    <div class="profile-bar" id="profileBar">
+      <div class="profile-bar-left">
+        <span class="profile-bar-label">SMMM Müşteri Profili:</span>
+        <select id="profileSelect" class="profile-select" aria-label="Müşteri Profili Seç"></select>
+        <div class="profile-actions">
+          <button type="button" class="btn-profile" id="btnShowSaveProfile">+ Profil Kaydet</button>
+          <button type="button" class="btn-profile btn-profile-del" id="btnDeleteProfile" disabled>Sil</button>
+        </div>
+      </div>
+      <div class="profile-save-form" id="profileSaveForm">
+        <input type="text" id="profileNameInput" class="profile-name-input" maxlength="60" placeholder="Müşteri / Firma Adı (Örn: Yıldız Tekstil Ltd.)" />
+        <button type="button" class="btn-profile btn-profile-confirm" id="btnConfirmSaveProfile">Kaydet</button>
+        <button type="button" class="btn-profile" id="btnCancelSaveProfile">İptal</button>
+      </div>
     </div>
     <div class="sector-pills-wrap">
       <span class="sector-pills-label" id="sectorPillsLabel">Sektörel Faaliyet Alanı Seçimi (10 Sektör):</span>
@@ -185,7 +248,7 @@
     <div class="task-grid" id="taskGrid"></div>
 
     <!-- Mimari ve Çalışma İlkesi Bölümü -->
-    <section style="margin-top: 2.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem;">
+    <section class="architecture-section" style="margin-top: 2.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem;">
       <h2 style="margin: 0 0 0.8rem 0; font-size: 1.15rem; color: var(--text); display: flex; align-items: center; gap: 0.5rem;">
         ⚙️ Sistem Mimarisi ve Otonom Çalışma İlkeleri
       </h2>
@@ -234,9 +297,51 @@
   <footer>
     <strong>Yasal Bilgilendirme:</strong> Bu platform açık kaynaklı bir bilgilendirme ve hatırlatma servisidir. Resmi beyanname ve bildirim süreleri için ilgili devlet portallarını ve mali müşavirinizi esas alınız.
   </footer>
+
+  <!-- Canlı Takvim Abonelik Modalı -->
+  <div class="modal-backdrop" id="subscribeModal" role="dialog" aria-modal="true" aria-labelledby="subscribeModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="subscribeModalTitle">🔄 Canlı Takvim Aboneliği (.ics Feed)</h3>
+        <button type="button" class="modal-close" data-close-modal="subscribeModal" aria-label="Kapat">✕</button>
+      </div>
+      <div id="subscribeContextInfo" style="font-size:0.86rem; color:var(--muted); margin-bottom:0.5rem;"></div>
+      <label for="subscribeHttpsUrl" style="display:block; font-size:0.75rem; font-weight:700; color:var(--muted); text-transform:uppercase;">Google Takvim &rarr; &ldquo;URL ile ekle&rdquo; Adresi (HTTPS)</label>
+      <div class="modal-field-row">
+        <input type="text" id="subscribeHttpsUrl" readonly />
+        <button type="button" class="btn-export" id="btnCopyFeedUrl">📋 URL'yi Kopyala</button>
+      </div>
+      <div style="margin-top:0.75rem;">
+        <a id="subscribeWebcalLink" class="btn-export btn-subscribe" href="#">📲 Apple / Outlook Takvimde Aç (webcal://)</a>
+      </div>
+      <p class="modal-note">
+        <strong>Canlı Abonelik Farkı:</strong> Tek seferlik <code>.ics</code> dosya indirmekten farklı olarak bu bağlantı, resmi tatil ve süre uzatımı güncellemeleri yayınlandıkça takviminizle otomatik olarak senkronize kalır.
+      </p>
+    </div>
+  </div>
+
+  <!-- Sitene Ekle (White-Label Embed) Modalı -->
+  <div class="modal-backdrop" id="embedModal" role="dialog" aria-modal="true" aria-labelledby="embedModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="embedModalTitle">🔗 Sitene Ekle (White-Label Embed)</h3>
+        <button type="button" class="modal-close" data-close-modal="embedModal" aria-label="Kapat">✕</button>
+      </div>
+      <div id="embedContextInfo" style="font-size:0.86rem; color:var(--muted); margin-bottom:0.65rem;"></div>
+      <textarea id="embedCodeBox" class="modal-textarea" rows="4" readonly></textarea>
+      <div style="margin-top:0.75rem; display:flex; justify-content:flex-end;">
+        <button type="button" class="btn-export btn-embed" id="btnCopyEmbedCode">📋 Kodu Kopyala</button>
+      </div>
+      <p class="modal-note">
+        Bu kod sayfayı <code>?embed=1</code> parametresiyle yalnızca kontrol paneli ve görev listesi görünecek şekilde (başlık, profil çubuğu ve alt bilgi olmadan) sitenize gömer.
+      </p>
+    </div>
+  </div>
+
   <script>
     const EMBEDDED_RULES = /*__EMBEDDED_RULES_JSON__*/[];
     const EMBEDDED_SECTORS = /*__EMBEDDED_SECTORS_JSON__*/[];
+    const EMBEDDED_OVERRIDES = /*__EMBEDDED_OVERRIDES_JSON__*/{};
 
     const FALLBACK_SECTORS = [
       { slug: 'hizmet', name: 'Hizmet / Yazılım', label: 'Hizmet / Yazılım', icon: '💻' },
@@ -253,15 +358,63 @@
 
     let rules = Array.isArray(EMBEDDED_RULES) ? EMBEDDED_RULES : [];
     let sectors = (Array.isArray(EMBEDDED_SECTORS) && EMBEDDED_SECTORS.length > 0) ? EMBEDDED_SECTORS : FALLBACK_SECTORS;
+    let overrides = (EMBEDDED_OVERRIDES && typeof EMBEDDED_OVERRIDES === 'object' && !Array.isArray(EMBEDDED_OVERRIDES)) ? EMBEDDED_OVERRIDES : {};
+    let overridesMap = new Map();
     let holidaysSet = new Set();
     let selectedSector = 'hizmet';
+    let requestedSectorParam = null;
     let renderedTasks = [];
     let externalLoadAttempted = false;
     let externalLoadError = false;
 
-    function loadCompletedSet() {
+    const PROFILES_STORAGE_KEY = 'tr_uyum_profiles';
+    const ACTIVE_PROFILE_KEY = 'tr_uyum_active_profile';
+    const DEFAULT_DONE_KEY = 'tr_uyum_done';
+    const DEFAULT_PROFILE_ID = 'default';
+    let profiles = [];
+    let activeProfileId = DEFAULT_PROFILE_ID;
+    let defaultFiltersState = {
+      companyType: 'ltd',
+      selectedSector: 'hizmet',
+      employeeCount: 1,
+      hasVehicle: 'yes'
+    };
+
+    function buildOverridesMap(ovData) {
+      const nextMap = new Map();
+      if (!ovData || typeof ovData !== 'object' || !Array.isArray(ovData.deadline_overrides)) {
+        overridesMap = nextMap;
+        return;
+      }
+      ovData.deadline_overrides.forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const ruleId = typeof item.rule_id === 'string' ? item.rule_id.trim() : '';
+        const yearNum = Number(item.year);
+        const monthNum = Number(item.month);
+        const newDue = typeof item.new_due_date === 'string' ? item.new_due_date.trim() : '';
+        if (!ruleId || !Number.isInteger(yearNum) || !Number.isInteger(monthNum) || !/^\d{4}-\d{2}-\d{2}$/.test(newDue)) {
+          return;
+        }
+        const key = `${ruleId}|${yearNum}|${monthNum}`;
+        nextMap.set(key, {
+          new_due_date: newDue,
+          reason: typeof item.reason === 'string' ? item.reason.trim() : ''
+        });
+      });
+      overridesMap = nextMap;
+    }
+
+    buildOverridesMap(overrides);
+
+    function getDoneStorageKey(profileId) {
+      return (!profileId || profileId === DEFAULT_PROFILE_ID)
+        ? DEFAULT_DONE_KEY
+        : `tr_uyum_done_${profileId}`;
+    }
+
+    function loadCompletedSet(profileId = activeProfileId) {
       try {
-        const raw = localStorage.getItem('tr_uyum_done');
+        const raw = localStorage.getItem(getDoneStorageKey(profileId));
         const parsed = raw ? JSON.parse(raw) : [];
         return new Set(Array.isArray(parsed) ? parsed : []);
       } catch (e) {
@@ -269,7 +422,175 @@
       }
     }
 
-    let completedSet = loadCompletedSet();
+    let completedSet = loadCompletedSet(DEFAULT_PROFILE_ID);
+
+    function loadProfilesFromStorage() {
+      try {
+        const raw = localStorage.getItem(PROFILES_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(p =>
+          p && typeof p === 'object'
+          && typeof p.id === 'string'
+          && p.id !== DEFAULT_PROFILE_ID
+          && /^[a-zA-Z0-9_-]{1,64}$/.test(p.id)
+          && typeof p.name === 'string'
+          && p.name.trim().length > 0
+        ).map(p => ({
+          id: p.id,
+          name: p.name.trim().slice(0, 60),
+          companyType: ['sahis', 'ltd', 'as'].includes(p.companyType) ? p.companyType : 'ltd',
+          selectedSector: (typeof p.selectedSector === 'string' && /^[a-z0-9_-]+$/.test(p.selectedSector)) ? p.selectedSector : 'hizmet',
+          employeeCount: Number.isFinite(Number(p.employeeCount)) ? Math.max(0, parseInt(p.employeeCount, 10)) : 1,
+          hasVehicle: p.hasVehicle === 'no' ? 'no' : 'yes'
+        }));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function persistProfiles() {
+      try {
+        localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(profiles));
+      } catch (e) {
+        console.warn("Profiller kaydedilemedi", e);
+      }
+    }
+
+    function captureCurrentFilters() {
+      const cTypeEl = document.getElementById('companyType');
+      const empEl = document.getElementById('employeeCount');
+      const vehicleEl = document.getElementById('hasVehicle');
+      const rawEmp = empEl ? parseInt(empEl.value, 10) : 1;
+      return {
+        companyType: cTypeEl && ['sahis', 'ltd', 'as'].includes(cTypeEl.value) ? cTypeEl.value : 'ltd',
+        selectedSector,
+        employeeCount: Number.isNaN(rawEmp) ? 0 : Math.max(0, rawEmp),
+        hasVehicle: vehicleEl && vehicleEl.value === 'no' ? 'no' : 'yes'
+      };
+    }
+
+    function applyFilterState(state) {
+      if (!state) return;
+      const cTypeEl = document.getElementById('companyType');
+      const empEl = document.getElementById('employeeCount');
+      const vehicleEl = document.getElementById('hasVehicle');
+      if (cTypeEl && ['sahis', 'ltd', 'as'].includes(state.companyType)) {
+        cTypeEl.value = state.companyType;
+      }
+      if (empEl && Number.isFinite(Number(state.employeeCount))) {
+        empEl.value = String(Math.max(0, parseInt(state.employeeCount, 10)));
+      }
+      if (vehicleEl && (state.hasVehicle === 'yes' || state.hasVehicle === 'no')) {
+        vehicleEl.value = state.hasVehicle;
+      }
+      if (typeof state.selectedSector === 'string' && /^[a-z0-9_-]+$/.test(state.selectedSector)) {
+        selectedSector = state.selectedSector;
+      }
+    }
+
+    function renderProfileSelector() {
+      const selectEl = document.getElementById('profileSelect');
+      const deleteBtn = document.getElementById('btnDeleteProfile');
+      if (!selectEl) return;
+      const optionsHtml = [
+        `<option value="${DEFAULT_PROFILE_ID}">Varsayılan İşletme</option>`,
+        ...profiles.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`)
+      ].join('');
+      selectEl.innerHTML = optionsHtml;
+      if (activeProfileId !== DEFAULT_PROFILE_ID && !profiles.some(p => p.id === activeProfileId)) {
+        activeProfileId = DEFAULT_PROFILE_ID;
+      }
+      selectEl.value = activeProfileId;
+      if (deleteBtn) {
+        deleteBtn.disabled = activeProfileId === DEFAULT_PROFILE_ID;
+      }
+    }
+
+    function switchProfile(nextProfileId) {
+      if (activeProfileId === DEFAULT_PROFILE_ID) {
+        defaultFiltersState = captureCurrentFilters();
+      }
+      if (nextProfileId && nextProfileId !== DEFAULT_PROFILE_ID) {
+        const found = profiles.find(p => p.id === nextProfileId);
+        if (!found) {
+          activeProfileId = DEFAULT_PROFILE_ID;
+          applyFilterState(defaultFiltersState);
+        } else {
+          activeProfileId = found.id;
+          applyFilterState(found);
+        }
+      } else {
+        activeProfileId = DEFAULT_PROFILE_ID;
+        applyFilterState(defaultFiltersState);
+      }
+      try {
+        localStorage.setItem(ACTIVE_PROFILE_KEY, activeProfileId);
+      } catch (e) {}
+      completedSet = loadCompletedSet(activeProfileId);
+      renderProfileSelector();
+      renderSectorPills();
+      render();
+    }
+
+    function toggleProfileSaveForm(show) {
+      const formEl = document.getElementById('profileSaveForm');
+      const inputEl = document.getElementById('profileNameInput');
+      if (!formEl) return;
+      if (show) {
+        formEl.classList.add('open');
+        if (inputEl) {
+          inputEl.value = '';
+          inputEl.focus();
+        }
+      } else {
+        formEl.classList.remove('open');
+        if (inputEl) inputEl.value = '';
+      }
+    }
+
+    function saveCurrentProfile(profileNameRaw) {
+      const inputEl = document.getElementById('profileNameInput');
+      const nameSource = typeof profileNameRaw === 'string'
+        ? profileNameRaw
+        : (inputEl ? inputEl.value : '');
+      const cleanName = String(nameSource || '').trim().slice(0, 60);
+      if (!cleanName) {
+        if (inputEl) inputEl.focus();
+        return;
+      }
+      const filters = captureCurrentFilters();
+      const newId = `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      const newProfile = {
+        id: newId,
+        name: cleanName,
+        companyType: filters.companyType,
+        selectedSector: filters.selectedSector,
+        employeeCount: filters.employeeCount,
+        hasVehicle: filters.hasVehicle
+      };
+      profiles.push(newProfile);
+      persistProfiles();
+      activeProfileId = newId;
+      try {
+        localStorage.setItem(ACTIVE_PROFILE_KEY, activeProfileId);
+      } catch (e) {}
+      completedSet = loadCompletedSet(activeProfileId);
+      toggleProfileSaveForm(false);
+      renderProfileSelector();
+      render();
+    }
+
+    function deleteActiveProfile() {
+      if (activeProfileId === DEFAULT_PROFILE_ID) return;
+      const targetId = activeProfileId;
+      profiles = profiles.filter(p => p.id !== targetId);
+      persistProfiles();
+      try {
+        localStorage.removeItem(getDoneStorageKey(targetId));
+      } catch (e) {}
+      switchProfile(DEFAULT_PROFILE_ID);
+    }
 
     function escapeHtml(str) {
       if (str == null) return '';
@@ -300,6 +621,10 @@
       if (!Array.isArray(sectors) || sectors.length === 0) {
         sectors = FALLBACK_SECTORS;
       }
+      if (requestedSectorParam && sectors.some(s => s && s.slug === requestedSectorParam)) {
+        selectedSector = requestedSectorParam;
+        requestedSectorParam = null;
+      }
       if (!sectors.some(s => s && s.slug === selectedSector)) {
         selectedSector = sectors[0].slug;
       }
@@ -324,10 +649,11 @@
         const baseUrl = (loc.origin && loc.origin !== 'null')
           ? (loc.origin + loc.pathname.substring(0, loc.pathname.lastIndexOf('/') + 1))
           : '';
-        const [rulesRes, holidaysRes, sectorsRes] = await Promise.allSettled([
+        const [rulesRes, holidaysRes, sectorsRes, overridesRes] = await Promise.allSettled([
           fetch(`${baseUrl}data/rules.json${cacheBuster}`),
           fetch(`${baseUrl}data/holidays.json${cacheBuster}`),
-          fetch(`${baseUrl}data/sectors.json${cacheBuster}`)
+          fetch(`${baseUrl}data/sectors.json${cacheBuster}`),
+          fetch(`${baseUrl}data/overrides.json${cacheBuster}`)
         ]);
 
         if (rulesRes.status === 'fulfilled' && rulesRes.value && rulesRes.value.ok) {
@@ -361,6 +687,18 @@
             }
           } catch (err) {
             console.warn("sectors.json ayrıştırılamadı", err);
+          }
+        }
+
+        if (overridesRes.status === 'fulfilled' && overridesRes.value && overridesRes.value.ok) {
+          try {
+            const ovObj = await overridesRes.value.json();
+            if (ovObj && typeof ovObj === 'object' && !Array.isArray(ovObj)) {
+              overrides = ovObj;
+              buildOverridesMap(overrides);
+            }
+          } catch (err) {
+            console.warn("overrides.json ayrıştırılamadı", err);
           }
         }
       } catch (e) {
@@ -403,7 +741,7 @@
       if (completedSet.has(uid)) completedSet.delete(uid);
       else completedSet.add(uid);
       try {
-        localStorage.setItem('tr_uyum_done', JSON.stringify([...completedSet]));
+        localStorage.setItem(getDoneStorageKey(activeProfileId), JSON.stringify([...completedSet]));
       } catch (e) {
         console.warn("Tamamlama durumu kaydedilemedi", e);
       }
@@ -449,11 +787,20 @@
             const maxD = new Date(year, m, 0).getDate();
             const day = Math.min(r.deadline_day || 30, maxD);
             const orig = `${year}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            const due = r.shift_on_holiday ? shiftBusinessDay(orig) : orig;
+            const ov = overridesMap.get(`${r.id}|${year}|${m}`);
+            let due = r.shift_on_holiday ? shiftBusinessDay(orig) : orig;
+            let extended = false;
+            let extensionReason = '';
+            if (ov) {
+              due = ov.new_due_date;
+              extended = true;
+              extensionReason = ov.reason || 'Resmi Süre Uzatımı';
+            }
             const uid = `${r.id}-${due}`;
 
             renderedTasks.push({
               uid,
+              ruleId: r.id || '',
               title: r.title || '',
               institution: r.institution || '',
               portal_url: r.portal_url || '',
@@ -463,7 +810,9 @@
               isSectorSpecific: Boolean(r.filters.sectors),
               orig,
               due,
-              shifted: orig !== due
+              shifted: !extended && (orig !== due),
+              extended,
+              extensionReason
             });
           });
         });
@@ -520,6 +869,11 @@
         const portalHtml = safeUrl
           ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">Resmi Başvuru Ekranı ↗</a>`
           : '';
+        const validRuleId = (typeof t.ruleId === 'string' && /^[a-z0-9-]+$/.test(t.ruleId)) ? t.ruleId : null;
+        const guideHtml = validRuleId
+          ? `<a href="yukumluluk/${encodeURIComponent(validRuleId)}/">Detay &amp; Takvim ↗</a>`
+          : '';
+        const dueClass = t.extended ? 'extended' : (t.shifted ? 'shifted' : '');
         return `
           <div class="task-row ${isDone ? 'done' : ''}">
             <input type="checkbox" class="check-box" data-uid="${escapeHtml(t.uid)}" ${isDone ? 'checked' : ''} />
@@ -527,19 +881,22 @@
               <div class="badges">
                 <span class="badge">${escapeHtml(t.institution)}</span>
                 ${t.isSectorSpecific ? '<span class="badge sector-only">★ Sektöre Özel Zorunluluk</span>' : ''}
+                ${t.extended ? '<span class="badge extended">⏳ Resmi Süre Uzatımı</span>' : ''}
                 ${t.shifted ? '<span class="badge warn">İş Günü / Tatil Kaydırmalı</span>' : ''}
               </div>
               <h3>${escapeHtml(t.title)}</h3>
               <p class="task-desc">${escapeHtml(t.description)}</p>
+              ${t.extended && t.extensionReason ? `<div class="extension-note">📌 <strong>Süre Uzatımı Gerekçesi:</strong> ${escapeHtml(t.extensionReason)}</div>` : ''}
               <div class="legal-line">
                 <span><strong>Dayanak:</strong> ${escapeHtml(t.legal_basis)}</span>
                 <span><strong>Risk:</strong> ${escapeHtml(t.penalty_risk)}</span>
+                ${guideHtml}
                 ${portalHtml}
               </div>
             </div>
             <div class="date-col">
-              <span class="due-date ${t.shifted ? 'shifted' : ''}">${escapeHtml(t.due)}</span>
-              ${t.shifted ? `<div style="font-size:0.75rem; color:var(--warn-text); margin-top:0.25rem;">Aslı: ${escapeHtml(t.orig)}</div>` : ''}
+              <span class="due-date ${dueClass}">${escapeHtml(t.due)}</span>
+              ${(t.extended || t.shifted) && t.orig !== t.due ? `<div style="font-size:0.75rem; color:${t.extended ? '#6b21a8' : 'var(--warn-text)'}; margin-top:0.25rem;">Aslı: ${escapeHtml(t.orig)}</div>` : ''}
             </div>
           </div>
         `;
@@ -567,7 +924,8 @@
           + String(nextDay.getUTCMonth() + 1).padStart(2, '0')
           + String(nextDay.getUTCDate()).padStart(2, '0');
         const safeUrl = safeHttpsUrl(t.portal_url);
-        const descRaw = `${t.description} | Dayanak: ${t.legal_basis}${safeUrl ? ` | Portal: ${safeUrl}` : ''}`;
+        const extRaw = t.extended && t.extensionReason ? ` | Resmi Süre Uzatımı: ${t.extensionReason}` : '';
+        const descRaw = `${t.description} | Dayanak: ${t.legal_basis}${extRaw}${safeUrl ? ` | Portal: ${safeUrl}` : ''}`;
 
         ics += `BEGIN:VEVENT\r\nUID:${escapeICS(t.uid)}@truyum\r\nDTSTAMP:${dtStamp}\r\nDTSTART;VALUE=DATE:${dtStart}\r\nDTEND;VALUE=DATE:${dtEnd}\r\nSUMMARY:${escapeICS(`[Resmi] ${t.title}`)}\r\nDESCRIPTION:${escapeICS(descRaw)}\r\nEND:VEVENT\r\n`;
       });
@@ -593,7 +951,9 @@
         const cleanLegal = `"${String(t.legal_basis || '').replace(/"/g, '""')}"`;
         const cleanRisk = `"${String(t.penalty_risk || '').replace(/"/g, '""')}"`;
         const cleanInst = `"${String(t.institution || '').replace(/"/g, '""')}"`;
-        const isShifted = t.shifted ? "Evet (Sonraki İş Günü)" : "Hayır";
+        const isShifted = t.extended
+          ? "Evet (Resmi Süre Uzatımı)"
+          : (t.shifted ? "Evet (Sonraki İş Günü)" : "Hayır");
         const safeUrl = safeHttpsUrl(t.portal_url) || '';
 
         csvContent += `${idx + 1};${t.due};${t.orig};${isShifted};${cleanInst};${cleanTitle};${cleanDesc};${cleanLegal};${cleanRisk};${safeUrl}\r\n`;
@@ -609,7 +969,260 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    function getFeedUrls() {
+      const cTypeEl = document.getElementById('companyType');
+      const rawType = cTypeEl ? cTypeEl.value : 'ltd';
+      const safeCompany = ['sahis', 'ltd', 'as'].includes(rawType) ? rawType : 'ltd';
+      const safeSector = (typeof selectedSector === 'string' && /^[a-z0-9_-]+$/.test(selectedSector)) ? selectedSector : 'hizmet';
+
+      const loc = window.location;
+      const isHttp = loc.protocol === 'http:' || loc.protocol === 'https:';
+      const baseUrl = (isHttp && loc.origin && loc.origin !== 'null')
+        ? (loc.origin + loc.pathname.substring(0, loc.pathname.lastIndexOf('/') + 1))
+        : 'https://mevzuattakvimi.sodonetwork.com/';
+      const httpsUrl = `${baseUrl}feeds/${encodeURIComponent(safeCompany)}-${encodeURIComponent(safeSector)}.ics`;
+      const webcalUrl = httpsUrl.replace(/^https?:\/\//, 'webcal://');
+      return { safeCompany, safeSector, httpsUrl, webcalUrl };
+    }
+
+    function getCompanyLabel(cType) {
+      if (cType === 'sahis') return 'Şahıs İşletmesi / Serbest Meslek';
+      if (cType === 'as') return 'Anonim Şirket (A.Ş.)';
+      return 'Limited Şirket (Ltd. Şti.)';
+    }
+
+    function getSectorLabel(slug) {
+      const found = sectors.find(s => s && s.slug === slug);
+      return found ? String(found.label || found.name || slug) : slug;
+    }
+
+    function copyTextWithFeedback(text, btnEl, defaultLabel) {
+      const markCopied = () => {
+        if (!btnEl) return;
+        btnEl.textContent = '✓ Kopyalandı';
+        setTimeout(() => {
+          btnEl.textContent = defaultLabel;
+        }, 1800);
+      };
+      const fallbackCopy = () => {
+        const tmp = document.createElement('textarea');
+        tmp.value = text;
+        tmp.setAttribute('readonly', '');
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        try {
+          if (document.execCommand('copy')) markCopied();
+        } catch (e) {}
+        document.body.removeChild(tmp);
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(markCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function closeModal(modalId) {
+      const modalEl = document.getElementById(modalId);
+      if (modalEl) modalEl.classList.remove('open');
+    }
+
+    function openSubscribeModal() {
+      const modalEl = document.getElementById('subscribeModal');
+      const infoEl = document.getElementById('subscribeContextInfo');
+      const urlInput = document.getElementById('subscribeHttpsUrl');
+      const webcalLink = document.getElementById('subscribeWebcalLink');
+      const { safeCompany, safeSector, httpsUrl, webcalUrl } = getFeedUrls();
+
+      if (infoEl) {
+        infoEl.innerHTML = `<strong>Seçili Profil:</strong> ${escapeHtml(getCompanyLabel(safeCompany))} &bull; ${escapeHtml(getSectorLabel(safeSector))}`;
+      }
+      if (urlInput) {
+        urlInput.value = httpsUrl;
+      }
+      if (webcalLink) {
+        if (/^webcal:\/\/[^\s"'<>]+$/.test(webcalUrl)) {
+          webcalLink.setAttribute('href', webcalUrl);
+        } else {
+          webcalLink.setAttribute('href', '#');
+        }
+      }
+      if (modalEl) modalEl.classList.add('open');
+    }
+
+    function openEmbedModal() {
+      const modalEl = document.getElementById('embedModal');
+      const infoEl = document.getElementById('embedContextInfo');
+      const codeBox = document.getElementById('embedCodeBox');
+      const { safeCompany, safeSector } = getFeedUrls();
+
+      const embedSrc = `https://mevzuattakvimi.sodonetwork.com/?embed=1&company=${encodeURIComponent(safeCompany)}&sector=${encodeURIComponent(safeSector)}`;
+      const iframeSnippet = `<iframe src="${embedSrc}" width="100%" height="760" style="border:1px solid #e2e8f0;border-radius:12px;" loading="lazy"></iframe>`;
+
+      if (infoEl) {
+        infoEl.innerHTML = `<strong>Hazır Gömme Hedefi:</strong> ${escapeHtml(getCompanyLabel(safeCompany))} &bull; ${escapeHtml(getSectorLabel(safeSector))}`;
+      }
+      if (codeBox) {
+        codeBox.value = iframeSnippet;
+      }
+      if (modalEl) modalEl.classList.add('open');
+    }
+
+    function applyUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const isEmbed = params.get('embed') === '1';
+      if (isEmbed) {
+        document.body.classList.add('embed-mode');
+      }
+
+      const paramCompany = params.get('company');
+      const paramSector = params.get('sector');
+      const paramEmployees = params.get('employees');
+      const paramVehicle = params.get('vehicle');
+
+      let hasFilterOverride = false;
+      const cTypeEl = document.getElementById('companyType');
+      const empEl = document.getElementById('employeeCount');
+      const vehicleEl = document.getElementById('hasVehicle');
+
+      if (paramCompany && ['sahis', 'ltd', 'as'].includes(paramCompany) && cTypeEl) {
+        cTypeEl.value = paramCompany;
+        hasFilterOverride = true;
+      }
+      if (paramEmployees != null && paramEmployees !== '' && empEl) {
+        const empNum = parseInt(paramEmployees, 10);
+        if (!Number.isNaN(empNum) && empNum >= 0) {
+          empEl.value = String(empNum);
+          hasFilterOverride = true;
+        }
+      }
+      if (paramVehicle && vehicleEl) {
+        if (paramVehicle === 'yes' || paramVehicle === '1' || paramVehicle === 'true') {
+          vehicleEl.value = 'yes';
+          hasFilterOverride = true;
+        } else if (paramVehicle === 'no' || paramVehicle === '0' || paramVehicle === 'false') {
+          vehicleEl.value = 'no';
+          hasFilterOverride = true;
+        }
+      }
+      if (paramSector && /^[a-z0-9_-]+$/.test(paramSector)) {
+        requestedSectorParam = paramSector;
+        selectedSector = paramSector;
+        hasFilterOverride = true;
+      }
+      return { isEmbed, hasFilterOverride };
+    }
+
     function initApp() {
+      profiles = loadProfilesFromStorage();
+      let storedActiveId = DEFAULT_PROFILE_ID;
+      try {
+        const rawActive = localStorage.getItem(ACTIVE_PROFILE_KEY);
+        if (rawActive && (rawActive === DEFAULT_PROFILE_ID || profiles.some(p => p.id === rawActive))) {
+          storedActiveId = rawActive;
+        }
+      } catch (e) {}
+
+      const { isEmbed, hasFilterOverride } = applyUrlParams();
+      if (!isEmbed && !hasFilterOverride && storedActiveId !== DEFAULT_PROFILE_ID) {
+        const found = profiles.find(p => p.id === storedActiveId);
+        if (found) {
+          activeProfileId = found.id;
+          applyFilterState(found);
+        }
+      } else {
+        activeProfileId = DEFAULT_PROFILE_ID;
+      }
+      completedSet = loadCompletedSet(activeProfileId);
+      renderProfileSelector();
+
+      const profileSelectEl = document.getElementById('profileSelect');
+      if (profileSelectEl) {
+        profileSelectEl.addEventListener('change', (e) => {
+          switchProfile(e.target.value);
+        });
+      }
+
+      const btnShowSave = document.getElementById('btnShowSaveProfile');
+      if (btnShowSave) {
+        btnShowSave.addEventListener('click', () => {
+          const formEl = document.getElementById('profileSaveForm');
+          const isOpen = formEl && formEl.classList.contains('open');
+          toggleProfileSaveForm(!isOpen);
+        });
+      }
+
+      const btnConfirmSave = document.getElementById('btnConfirmSaveProfile');
+      if (btnConfirmSave) {
+        btnConfirmSave.addEventListener('click', () => saveCurrentProfile());
+      }
+
+      const btnCancelSave = document.getElementById('btnCancelSaveProfile');
+      if (btnCancelSave) {
+        btnCancelSave.addEventListener('click', () => toggleProfileSaveForm(false));
+      }
+
+      const profileNameInput = document.getElementById('profileNameInput');
+      if (profileNameInput) {
+        profileNameInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveCurrentProfile();
+          } else if (e.key === 'Escape') {
+            toggleProfileSaveForm(false);
+          }
+        });
+      }
+
+      const btnDeleteProfile = document.getElementById('btnDeleteProfile');
+      if (btnDeleteProfile) {
+        btnDeleteProfile.addEventListener('click', deleteActiveProfile);
+      }
+
+      const btnCopyFeedUrl = document.getElementById('btnCopyFeedUrl');
+      if (btnCopyFeedUrl) {
+        btnCopyFeedUrl.addEventListener('click', () => {
+          const urlInput = document.getElementById('subscribeHttpsUrl');
+          if (urlInput && urlInput.value) {
+            copyTextWithFeedback(urlInput.value, btnCopyFeedUrl, "📋 URL'yi Kopyala");
+          }
+        });
+      }
+
+      const btnCopyEmbedCode = document.getElementById('btnCopyEmbedCode');
+      if (btnCopyEmbedCode) {
+        btnCopyEmbedCode.addEventListener('click', () => {
+          const codeBox = document.getElementById('embedCodeBox');
+          if (codeBox && codeBox.value) {
+            copyTextWithFeedback(codeBox.value, btnCopyEmbedCode, '📋 Kodu Kopyala');
+          }
+        });
+      }
+
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) {
+            backdrop.classList.remove('open');
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-close-modal');
+          if (targetId) closeModal(targetId);
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal('subscribeModal');
+          closeModal('embedModal');
+        }
+      });
+
       const sectorPillsEl = document.getElementById('sectorPills');
       if (sectorPillsEl) {
         sectorPillsEl.addEventListener('click', (e) => {

@@ -1,5 +1,6 @@
 {
   "administrative_holidays": [],
   "excluded_holidays": [],
-  "notes": "Cumhurbaskanligi karari ile ilan edilen idari izin gunleri administrative_holidays dizisine, Diyanet/Hicri +/-1 gun duzeltmeleri excluded_holidays dizisine YYYY-MM-DD formatinda eklenir."
+  "deadline_overrides": [],
+  "notes": "Cumhurbaskanligi idari izinleri administrative_holidays, Diyanet/Hicri +/-1 gun duzeltmeleri excluded_holidays, kural bazli tek seferlik resmi sure uzatimlari deadline_overrides dizisine eklenir."
 }
