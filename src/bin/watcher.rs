@@ -2,7 +2,12 @@ use chrono::Utc;
 use reqwest::Client;
 use scraper::{Html, Selector};
 use serde::{Deserialize, Serialize};
-use std::{collections::HashMap, fs, io::Write, time::Duration};
+use std::{
+    collections::{HashMap, HashSet},
+    fs,
+    io::Write,
+    time::Duration,
+};
 
 #[derive(Debug, Deserialize)]
 struct SourcesConfig {
@@ -168,20 +173,89 @@ fn extract_rss_lines(raw_body: &str) -> Vec<String> {
     lines
 }
 
+fn has_js_member_access(lower: &str, prefix: &str) -> bool {
+    let mut start = 0;
+    while let Some(rel) = lower[start..].find(prefix) {
+        let idx = start + rel;
+        let after = idx + prefix.len();
+        let preceded_by_ident = idx > 0
+            && lower.as_bytes()[idx - 1].is_ascii_alphanumeric();
+        let followed_by_ident = lower
+            .as_bytes()
+            .get(after)
+            .map(|b| b.is_ascii_alphabetic() || *b == b'_' || *b == b'$')
+            .unwrap_or(false);
+        if !preceded_by_ident && followed_by_ident {
+            return true;
+        }
+        start = after;
+    }
+    false
+}
+
+fn is_css_or_code_noise(line: &str) -> bool {
+    let trimmed = line.trim();
+    let lower = trimmed.to_ascii_lowercase();
+    if lower.starts_with(".css-")
+        || lower.starts_with("@media")
+        || lower.starts_with("@keyframes")
+        || lower.starts_with("function(")
+        || lower.starts_with("function ")
+    {
+        return true;
+    }
+    if trimmed.contains('{') && (trimmed.contains(';') || trimmed.contains(':')) {
+        return true;
+    }
+    if has_js_member_access(&lower, "window.")
+        || has_js_member_access(&lower, "document.")
+        || lower.contains("-webkit-")
+    {
+        return true;
+    }
+    false
+}
+
+fn extract_visible_element_text(el: scraper::ElementRef<'_>) -> String {
+    let mut parts: Vec<&str> = Vec::new();
+    for node in el.descendants() {
+        if let Some(text) = node.value().as_text() {
+            let inside_ignored = node.ancestors().any(|anc| {
+                anc.value()
+                    .as_element()
+                    .map(|e| {
+                        e.name().eq_ignore_ascii_case("script")
+                            || e.name().eq_ignore_ascii_case("style")
+                    })
+                    .unwrap_or(false)
+            });
+            if !inside_ignored {
+                let s: &str = text;
+                parts.push(s);
+            }
+        }
+    }
+    parts.join(" ")
+}
+
 fn extract_clean_lines(raw_body: &str, is_rss: bool) -> Vec<String> {
     if is_rss {
         return extract_rss_lines(raw_body);
     }
 
     let mut lines = Vec::new();
+    let mut seen = HashSet::new();
     let doc = Html::parse_document(raw_body);
 
     if let Ok(selector) = Selector::parse("a, h1, h2, h3, h4, li, td") {
         for el in doc.select(&selector) {
-            let text: String = el.text().collect::<Vec<_>>().join(" ");
+            let text = extract_visible_element_text(el);
             let normalized = text.split_whitespace().collect::<Vec<_>>().join(" ");
             let char_len = normalized.chars().count();
-            if (15..=320).contains(&char_len) {
+            if (15..=320).contains(&char_len)
+                && !is_css_or_code_noise(&normalized)
+                && seen.insert(normalized.clone())
+            {
                 lines.push(normalized);
             }
         }
@@ -220,13 +294,11 @@ async fn scan_source(
     }
 
     let mut target_url = source.url.clone();
-    let mut used_fallback = false;
     let response = match client.get(&target_url).send().await {
         Ok(resp) if resp.status().is_success() => Some(resp),
         _ => {
             if let Some(ref fb) = source.fallback_url {
                 target_url = fb.clone();
-                used_fallback = true;
                 match client.get(fb).send().await {
                     Ok(resp) if resp.status().is_success() => Some(resp),
                     _ => None,
@@ -263,14 +335,13 @@ async fn scan_source(
     };
 
     let body_lower_prefix: String = body.chars().take(512).collect::<String>().to_ascii_lowercase();
-    let looks_like_feed = body_lower_prefix.contains("<rss")
-        || body_lower_prefix.contains("<feed")
-        || body_lower_prefix.trim_start().starts_with("<?xml");
-    let is_rss = if used_fallback {
-        source.source_type == "rss" && looks_like_feed
-    } else {
-        source.source_type == "rss"
-    };
+    let is_xhtml =
+        body_lower_prefix.contains("<html") || body_lower_prefix.contains("<!doctype html");
+    let is_rss = !is_xhtml
+        && (body_lower_prefix.contains("<rss")
+            || body_lower_prefix.contains("<feed")
+            || (source.source_type == "rss"
+                && body_lower_prefix.trim_start().starts_with("<?xml")));
     let lines = extract_clean_lines(&body, is_rss);
     let sample_headlines = lines.iter().take(3).cloned().collect();
 
@@ -513,5 +584,29 @@ mod tests {
         assert!(lines.contains(&"14 Resmi kaynak düzenli olarak taranmaktadır".to_string()));
         assert!(!lines.contains(&"Kısa".to_string()));
         assert!(!lines.contains(&"Link".to_string()));
+    }
+
+    #[test]
+    fn test_is_css_or_code_noise() {
+        assert!(is_css_or_code_noise(".css-y83cx8{margin:0;font:inherit;color:#556cd6;}"));
+        assert!(is_css_or_code_noise("@media (max-width: 640px) { body { color: red; } }"));
+        assert!(is_css_or_code_noise("window.__NEXT_DATA__ = {};"));
+        assert!(!is_css_or_code_noise("GİB 2026 yılı beyanname verilme süresi uzatıldı"));
+        assert!(!is_css_or_code_noise("Ticaret Bakanlığı Single Window. Yeni duyuru yayımlandı"));
+    }
+
+    #[test]
+    fn test_extract_clean_lines_strips_style_and_script_tags() {
+        let html = r#"<!DOCTYPE html><html><body>
+            <!-- <script> yorum ici kapanmamis etiket testi -->
+            <div><style>.css-abc{margin:0;color:blue;-webkit-text-decoration:none;}</style></div>
+            <li><script>window.initApp = function() { return true; };</script></li>
+            <li>.css-raw{padding:10px;display:flex;}</li>
+            <li>Resmi Gazete yeni vergi tebliği yayımlandı</li>
+            <li>Resmi Gazete yeni vergi tebliği yayımlandı</li>
+        </body></html>"#;
+
+        let lines = extract_clean_lines(html, false);
+        assert_eq!(lines, vec!["Resmi Gazete yeni vergi tebliği yayımlandı".to_string()]);
     }
 }
