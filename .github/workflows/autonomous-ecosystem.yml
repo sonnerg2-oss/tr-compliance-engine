@@ -71,7 +71,7 @@ jobs:
 
   build-and-deploy:
     needs: [quality-guard]
-    if: github.ref == 'refs/heads/main'
+    if: always() && needs.quality-guard.result == 'success' && github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
