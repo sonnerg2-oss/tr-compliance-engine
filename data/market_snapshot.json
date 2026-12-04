@@ -1,71 +1,71 @@
 {
-  "updated_at": "2026-12-04T11:10:00Z",
-  "tcmb_date": "03.12.2026",
+  "updated_at": "2026-12-04T20:40:18.296046238+00:00",
+  "tcmb_date": "04.12.2026",
   "currencies": [
     {
       "code": "USD",
       "name": "Amerikan Doları",
       "unit": "TL",
-      "buy": 50.7936,
-      "sell": 50.8851,
-      "change_pct": 0.13,
+      "buy": 50.8084,
+      "sell": 50.8999,
+      "change_pct": 0.16,
       "source": "TCMB"
     },
     {
       "code": "EUR",
       "name": "Euro",
       "unit": "TL",
-      "buy": 54.9925,
-      "sell": 55.0916,
-      "change_pct": 0.11,
+      "buy": 54.8849,
+      "sell": 54.9838,
+      "change_pct": -0.06,
       "source": "TCMB"
     },
     {
       "code": "GBP",
       "name": "İngiliz Sterlini",
       "unit": "TL",
-      "buy": 65.7879,
-      "sell": 66.1309,
-      "change_pct": 0.12,
+      "buy": 65.6076,
+      "sell": 65.9496,
+      "change_pct": -0.13,
       "source": "TCMB"
     }
   ],
   "commodities": [
     {
-      "code": "GRAM_ALTIN",
-      "name": "Gram Altın",
-      "unit": "TL",
-      "buy": null,
-      "sell": 5965.17,
-      "change_pct": 0.21,
-      "source": "TCMB + Gold-API"
-    },
-    {
       "code": "XAU_USD",
       "name": "Ons Altın",
       "unit": "USD/Ons",
       "buy": null,
-      "sell": 3646.22,
-      "change_pct": 0.18,
+      "sell": 3782.22,
+      "change_pct": 3.92,
       "source": "Gold-API"
-    },
-    {
-      "code": "GRAM_GUMUS",
-      "name": "Gram Gümüş",
-      "unit": "TL",
-      "buy": null,
-      "sell": 71.08,
-      "change_pct": 0.14,
-      "source": "TCMB + Gold-API"
     },
     {
       "code": "XAG_USD",
       "name": "Ons Gümüş",
       "unit": "USD/Ons",
       "buy": null,
-      "sell": 43.45,
-      "change_pct": 0.11,
+      "sell": 46.26,
+      "change_pct": 6.73,
       "source": "Gold-API"
+    },
+    {
+      "code": "GRAM_ALTIN",
+      "name": "Gram Altın",
+      "unit": "TL",
+      "buy": null,
+      "sell": 6189.49,
+      "change_pct": 4.09,
+      "source": "Gold-API + TCMB"
+    },
+    {
+      "code": "GRAM_GUMUS",
+      "name": "Gram Gümüş",
+      "unit": "TL",
+      "buy": null,
+      "sell": 75.7,
+      "change_pct": 6.89,
+      "source": "Gold-API + TCMB"
     }
   ],
   "macro_indicators": [

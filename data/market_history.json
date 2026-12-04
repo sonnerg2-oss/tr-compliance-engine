@@ -1,47 +1,47 @@
 [
   {
     "date": "2026-11-30",
-    "usd_try": 50.6120,
-    "eur_try": 54.7840,
-    "gbp_try": 65.7410,
-    "xau_usd": 3618.50,
-    "gram_gold_try": 5888.10,
+    "usd_try": 50.612,
+    "eur_try": 54.784,
+    "gbp_try": 65.741,
+    "xau_usd": 3618.5,
+    "gram_gold_try": 5888.1,
     "gram_silver_try": 69.95
   },
   {
     "date": "2026-12-01",
     "usd_try": 50.6845,
     "eur_try": 54.8615,
-    "gbp_try": 65.8390,
-    "xau_usd": 3624.80,
+    "gbp_try": 65.839,
+    "xau_usd": 3624.8,
     "gram_gold_try": 5906.85,
     "gram_silver_try": 70.22
   },
   {
     "date": "2026-12-02",
-    "usd_try": 50.7490,
-    "eur_try": 54.9380,
-    "gbp_try": 65.9420,
+    "usd_try": 50.749,
+    "eur_try": 54.938,
+    "gbp_try": 65.942,
     "xau_usd": 3632.15,
     "gram_gold_try": 5926.35,
     "gram_silver_try": 70.51
   },
   {
     "date": "2026-12-03",
-    "usd_try": 50.8190,
+    "usd_try": 50.819,
     "eur_try": 55.0195,
     "gbp_try": 66.0385,
-    "xau_usd": 3639.40,
-    "gram_gold_try": 5946.30,
+    "xau_usd": 3639.4,
+    "gram_gold_try": 5946.3,
     "gram_silver_try": 70.82
   },
   {
     "date": "2026-12-04",
-    "usd_try": 50.8851,
-    "eur_try": 55.0916,
-    "gbp_try": 66.1309,
-    "xau_usd": 3646.22,
-    "gram_gold_try": 5965.17,
-    "gram_silver_try": 71.08
+    "usd_try": 50.8999,
+    "eur_try": 54.9838,
+    "gbp_try": 65.9496,
+    "xau_usd": 3782.22,
+    "gram_gold_try": 6189.49,
+    "gram_silver_try": 75.7
   }
 ]
