@@ -1,5 +1,8 @@
 use chrono::Utc;
-use reqwest::Client;
+use reqwest::{
+    header::{HeaderMap, HeaderValue, ACCEPT_LANGUAGE},
+    Client,
+};
 use scraper::{Html, Selector};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -276,6 +279,22 @@ fn to_tr_lowercase(s: &str) -> String {
     s.replace('İ', "i").replace('I', "ı").to_lowercase()
 }
 
+fn describe_reqwest_error(err: &reqwest::Error) -> String {
+    if err.is_timeout() {
+        "timeout".to_string()
+    } else if err.is_connect() {
+        "connect/TLS error".to_string()
+    } else if let Some(status) = err.status() {
+        format!("HTTP {}", status.as_u16())
+    } else if err.is_request() {
+        "connect/TLS error".to_string()
+    } else if err.is_redirect() {
+        "redirect error".to_string()
+    } else {
+        "ağ hatası".to_string()
+    }
+}
+
 async fn scan_source(
     client: &Client,
     source: &SourceItem,
@@ -294,28 +313,49 @@ async fn scan_source(
     }
 
     let mut target_url = source.url.clone();
+    let mut err_detail = String::new();
     let response = match client.get(&target_url).send().await {
         Ok(resp) if resp.status().is_success() => Some(resp),
-        _ => {
-            if let Some(ref fb) = source.fallback_url {
-                target_url = fb.clone();
-                match client.get(fb).send().await {
-                    Ok(resp) if resp.status().is_success() => Some(resp),
-                    _ => None,
-                }
-            } else {
-                None
-            }
+        Ok(resp) => {
+            err_detail = format!("HTTP {}", resp.status().as_u16());
+            None
+        }
+        Err(err) => {
+            err_detail = describe_reqwest_error(&err);
+            None
         }
     };
 
+    let response = if response.is_some() {
+        response
+    } else if let Some(ref fb) = source.fallback_url {
+        let primary_err = err_detail.clone();
+        target_url = fb.clone();
+        match client.get(fb).send().await {
+            Ok(resp) if resp.status().is_success() => Some(resp),
+            Ok(resp) => {
+                err_detail = format!("birincil: {}, yedek: HTTP {}", primary_err, resp.status().as_u16());
+                None
+            }
+            Err(err) => {
+                err_detail = format!("birincil: {}, yedek: {}", primary_err, describe_reqwest_error(&err));
+                None
+            }
+        }
+    } else {
+        None
+    };
+
     let Some(resp) = response else {
-        eprintln!("[UYARI] Kaynağa erişilemedi: {} ({})", source.name, target_url);
+        eprintln!(
+            "[UYARI] Kaynağa erişilemedi: {} ({}) -> {}",
+            source.name, target_url, err_detail
+        );
         return SourceAuditResult {
             source_id: source.id.clone(),
             source_name: source.name.clone(),
             source_url: target_url,
-            status: "Erişim Başarısız".to_string(),
+            status: format!("Erişim Başarısız ({})", err_detail),
             total_lines_read: 0,
             sample_headlines: Vec::new(),
             signals: Vec::new(),
@@ -437,6 +477,63 @@ fn build_markdown_report(report: &AlertReport) -> String {
         ));
     }
 
+    if !report.signals.is_empty() {
+        md.push_str("\n### 📝 Kalıcı Karar Hafızası (data/timeline.json) Taslak Adayları\n\n");
+        let date_str = report.generated_at.split('T').next().unwrap_or("1970-01-01");
+
+        let mut candidates: Vec<&DetectedSignal> = report
+            .signals
+            .iter()
+            .filter(|s| {
+                s.can_modify_deadlines || s.tier == "official" || s.tier == "semi_official"
+            })
+            .collect();
+        candidates.sort_by_key(|s| (!s.can_modify_deadlines, s.tier != "official"));
+        candidates.truncate(3);
+
+        if candidates.is_empty() {
+            md.push_str("Bu taramada yalnızca erken uyarı katmanında sinyal yakalandığı için resmi/yarı resmi `data/timeline.json` taslağı oluşturulmadı.\n");
+        } else {
+            let drafts: Vec<serde_json::Value> = candidates
+                .into_iter()
+                .enumerate()
+                .map(|(idx, s)| {
+                    let mapped_category = match s.source_id.as_str() {
+                        "sgk-duyurular" | "csgb-kvkk" => "calisma_sgk",
+                        "sanayi-bakanligi" | "ticaret-bakanligi" => "sektorel",
+                        _ => "vergi",
+                    };
+                    let mapped_impact = match s.category.as_str() {
+                        "deadline_extension" | "administrative_holiday" => "sure_uzatimi",
+                        _ => "bilgilendirme",
+                    };
+                    serde_json::json!({
+                        "id": format!("{}-{}-{}", date_str, s.source_id, idx + 1),
+                        "date": date_str,
+                        "category": mapped_category,
+                        "headline": s.snippet,
+                        "plain_summary": format!(
+                            "{} üzerinden '{}' anahtar kelimesiyle tespit edilen resmi/yarı resmi duyuru (insan incelemesi sonrası sadeleştirilmelidir).",
+                            s.source_name, s.matched_keyword
+                        ),
+                        "who_is_affected": ["Tüm İşletmeler"],
+                        "impact": mapped_impact,
+                        "pinned": false,
+                        "macro_context": null,
+                        "official_source": s.source_name,
+                        "source_url": s.source_url
+                    })
+                })
+                .collect();
+
+            let json_block = serde_json::to_string_pretty(&drafts).unwrap_or_else(|_| "[]".to_string());
+            md.push_str("Aşağıdaki taslak kayıtları doğrulama sonrası `data/timeline.json` dosyasına kopyalayabilirsiniz:\n\n");
+            md.push_str("```json\n");
+            md.push_str(&json_block);
+            md.push_str("\n```\n");
+        }
+    }
+
     md
 }
 
@@ -445,9 +542,16 @@ async fn main() {
     let config_raw = fs::read_to_string("data/sources.json").expect("data/sources.json okunamadı");
     let config: SourcesConfig = serde_json::from_str(&config_raw).expect("sources.json format hatası");
 
+    let mut default_headers = HeaderMap::new();
+    default_headers.insert(
+        ACCEPT_LANGUAGE,
+        HeaderValue::from_static("tr-TR,tr;q=0.9,en;q=0.5"),
+    );
+
     let client = Client::builder()
         .timeout(Duration::from_secs(20))
-        .user_agent("TR-Compliance-Engine-Watcher/1.0")
+        .user_agent("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 TR-Compliance-Engine-Watcher/2.0")
+        .default_headers(default_headers)
         .build()
         .expect("HTTP istemcisi oluşturulamadı");
 

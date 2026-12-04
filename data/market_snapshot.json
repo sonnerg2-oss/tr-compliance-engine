@@ -1,0 +1,105 @@
+{
+  "updated_at": "2026-12-04T11:10:00Z",
+  "tcmb_date": "03.12.2026",
+  "currencies": [
+    {
+      "code": "USD",
+      "name": "Amerikan Doları",
+      "unit": "TL",
+      "buy": 50.7936,
+      "sell": 50.8851,
+      "change_pct": 0.13,
+      "source": "TCMB"
+    },
+    {
+      "code": "EUR",
+      "name": "Euro",
+      "unit": "TL",
+      "buy": 54.9925,
+      "sell": 55.0916,
+      "change_pct": 0.11,
+      "source": "TCMB"
+    },
+    {
+      "code": "GBP",
+      "name": "İngiliz Sterlini",
+      "unit": "TL",
+      "buy": 65.7879,
+      "sell": 66.1309,
+      "change_pct": 0.12,
+      "source": "TCMB"
+    }
+  ],
+  "commodities": [
+    {
+      "code": "GRAM_ALTIN",
+      "name": "Gram Altın",
+      "unit": "TL",
+      "buy": null,
+      "sell": 5965.17,
+      "change_pct": 0.21,
+      "source": "TCMB + Gold-API"
+    },
+    {
+      "code": "XAU_USD",
+      "name": "Ons Altın",
+      "unit": "USD/Ons",
+      "buy": null,
+      "sell": 3646.22,
+      "change_pct": 0.18,
+      "source": "Gold-API"
+    },
+    {
+      "code": "GRAM_GUMUS",
+      "name": "Gram Gümüş",
+      "unit": "TL",
+      "buy": null,
+      "sell": 71.08,
+      "change_pct": 0.14,
+      "source": "TCMB + Gold-API"
+    },
+    {
+      "code": "XAG_USD",
+      "name": "Ons Gümüş",
+      "unit": "USD/Ons",
+      "buy": null,
+      "sell": 43.45,
+      "change_pct": 0.11,
+      "source": "Gold-API"
+    }
+  ],
+  "macro_indicators": [
+    {
+      "id": "ydo-2026",
+      "label": "Yeniden Değerleme Oranı (2026)",
+      "value": "%27,83",
+      "plain_note": "2027 vergi, harç ve cezalarının temel artış oranı",
+      "updated_at": "2026-11-25",
+      "source": "GİB / TÜRMOB"
+    },
+    {
+      "id": "kdv-genel",
+      "label": "Genel KDV Oranı",
+      "value": "%20",
+      "plain_note": "Standart mal ve hizmetlerde uygulanan KDV (%1 ve %10 indirimli)",
+      "updated_at": "2026-01-01",
+      "source": "GİB"
+    },
+    {
+      "id": "kurumlar-vergisi",
+      "label": "Kurumlar Vergisi Oranı",
+      "value": "%25",
+      "plain_note": "Ltd. ve A.Ş. yıllık kazançları üzerinden alınan genel oran",
+      "updated_at": "2026-01-01",
+      "source": "GİB"
+    },
+    {
+      "id": "takvim-kapsam",
+      "label": "Aktif İzlenen Kaynak",
+      "value": "14 Kurum",
+      "plain_note": "Resmî Gazete, GİB, SGK, TCMB ve ekonomi akışları",
+      "updated_at": "2026-12-04",
+      "source": "TR-UYUM"
+    }
+  ]
+}

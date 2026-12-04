@@ -3,6 +3,7 @@ name: Otonom Kur-Unut Ekosistemi (Tarama, Dogrulama, SEO ve Yayin)
 on:
   schedule:
     - cron: '0 0,12 * * *'
+    - cron: '0 6,9,15,18 * * 1-5'
   push:
     branches: [ main ]
   workflow_dispatch:
@@ -14,8 +15,28 @@ permissions:
   id-token: write
 
 jobs:
-  autonomous-watch:
+  market-sync:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Piyasa Verilerini Senkronize Et
+        run: cargo run --release --bin market_sync
+      - name: Degisiklik Varsa Main Dalina Push Et
+        run: |
+          git add data/market_snapshot.json data/market_history.json
+          if ! git diff --cached --quiet -- data/market_snapshot.json data/market_history.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore(market): guncel TCMB doviz ve altin/gumus verileri"
+            git push origin HEAD:main
+          else
+            echo "Piyasa verilerinde degisiklik yok."
+          fi
+
+  autonomous-watch:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '0 0,12 * * *')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,15 +58,19 @@ jobs:
           delete-branch: true
 
   quality-guard:
+    needs: [market-sync]
+    if: always() && (needs.market-sync.result == 'success' || needs.market-sync.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: dtolnay/rust-toolchain@stable
       - name: 99 Yillik Takvim ve Sema Testleri
         run: cargo test --release
 
   build-and-deploy:
-    needs: quality-guard
+    needs: [quality-guard]
     if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
@@ -53,6 +78,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: dtolnay/rust-toolchain@stable
       - name: SEO Sayfalari ve Siteyi Hazirla
         run: |

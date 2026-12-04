@@ -6,8 +6,8 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>TR Sektörel Mevzuat &amp; Resmi Yükümlülük Kontrol Paneli (2026–2125)</title>
-  <meta name="description" content="Şahıs, Limited ve Anonim şirketler için sektöre özel 99 yıllık resmi evrak, vergi, SGK ve bakanlık yükümlülükleri kontrol paneli ve Google Takvim entegrasyonu." />
+  <title>TR Ekonomi, Piyasa &amp; Mevzuat Portalı (2026–2125)</title>
+  <meta name="description" content="Canlı piyasa verileri, TCMB kurları, altın/gümüş fiyatları, kalıcı ekonomi karar hafızası ve Şahıs, Limited ve Anonim şirketler için 99 yıllık resmi mevzuat takvimi." />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -217,8 +217,11 @@
         radial-gradient(640px circle at 10% 110%, rgba(16, 185, 129, 0.14), transparent 55%),
         linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 52%, var(--navy-800) 100%);
       color: #f8fafc;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
-      padding: 1.5rem 1.25rem 1.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 16px;
+      padding: 1.45rem 1.35rem 1.55rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-md);
     }
     .hero-inner {
       max-width: 1180px;
@@ -1148,8 +1151,545 @@
       display: none;
     }
 
+    /* ============================================================
+       V3: Live Market & Macro Strip (#marketStrip)
+       ============================================================ */
+    .market-strip {
+      background:
+        radial-gradient(760px circle at 88% 0%, rgba(37, 99, 235, 0.22), transparent 60%),
+        linear-gradient(180deg, var(--navy-900) 0%, #111b36 100%);
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 0.85rem 1.25rem 1rem;
+    }
+    .market-strip-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .market-strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.7rem;
+    }
+    .market-strip-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #93c5fd;
+    }
+    .market-strip-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .market-date-pill {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 0.24rem 0.62rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .market-jump-btn {
+      background: rgba(37, 99, 235, 0.22);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      color: #dbeafe;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .market-jump-btn:hover {
+      background: rgba(37, 99, 235, 0.38);
+      border-color: #93c5fd;
+      color: #ffffff;
+    }
+    .market-cards-track {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+    .mkt-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 0.72rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.32rem;
+      min-width: 0;
+      transition: border-color 0.18s, background 0.18s;
+    }
+    .mkt-card:hover {
+      border-color: rgba(147, 197, 253, 0.36);
+      background: rgba(255, 255, 255, 0.09);
+    }
+    .mkt-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+    .mkt-code {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mkt-chg {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 0.12rem 0.4rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mkt-chg.up { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .mkt-chg.down { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .mkt-chg.flat { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .mkt-mid {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+    .mkt-price {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .mkt-spark {
+      width: 68px;
+      height: 22px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .mkt-sub {
+      font-size: 0.69rem;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .macro-strip {
+      margin-top: 0.75rem;
+      padding-top: 0.7rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .macro-strip-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #93c5fd;
+      padding: 0.35rem 0;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .macro-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      flex: 1;
+      min-width: 0;
+    }
+    .macro-pill {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 0.35rem 0.65rem;
+      max-width: 100%;
+    }
+    .macro-pill-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      color: #e2e8f0;
+    }
+    .macro-pill-val {
+      font-weight: 800;
+      color: #fbbf24;
+    }
+    .macro-pill-note {
+      font-size: 0.69rem;
+      color: #94a3b8;
+      line-height: 1.3;
+    }
+
+    /* ============================================================
+       V3: 3 Main Portal Tabs (#portalMainTabs)
+       ============================================================ */
+    .portal-main-tabs {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.4rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.1rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+    .portal-main-tab {
+      min-height: 46px;
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: background 0.16s, color 0.16s, box-shadow 0.16s, border-color 0.16s;
+      -webkit-appearance: none;
+    }
+    .portal-main-tab:hover {
+      background: var(--surface-soft);
+      color: var(--brand);
+    }
+    .portal-main-tab.active {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+    }
+    .portal-panel { display: none; }
+    .portal-panel.active { display: block; }
+
+    /* ============================================================
+       V3: Tab 1 - Economy & Decision Memory (#panelMemory)
+       ============================================================ */
+    .memory-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    .memory-section-head h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--navy-900);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .memory-archive-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--brand);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 0.38rem 0.75rem;
+      border-radius: 9px;
+      text-decoration: none;
+      min-height: 36px;
+    }
+    .memory-archive-link:hover { background: #dbeafe; }
+
+    .pinned-memory-wrap {
+      margin-bottom: 1rem;
+    }
+    .pinned-memory-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    .pinned-card {
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 38%);
+      border: 1px solid #fde68a;
+      border-top: 3px solid var(--amber);
+      border-radius: 14px;
+      padding: 1.05rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .memory-filters-card {
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .memory-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .memory-search-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .memory-search-input-wrap {
+      flex: 1;
+      min-width: 240px;
+    }
+    .memory-count-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.8rem;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .timeline-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      transition: box-shadow 0.16s, border-color 0.16s;
+    }
+    .timeline-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+    .timeline-card.impact-cost { border-left-color: #dc2626; }
+    .timeline-card.impact-relief { border-left-color: var(--emerald-dark); }
+    .timeline-card.impact-ext { border-left-color: var(--purple); }
+    .timeline-card.impact-info { border-left-color: var(--brand); }
+
+    .memory-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .memory-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .memory-date-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      background: #e2e8f0;
+      padding: 0.22rem 0.58rem;
+      border-radius: 7px;
+    }
+    .badge-cat {
+      background: #eff6ff;
+      color: #1e40af;
+      border-color: #bfdbfe;
+    }
+    .badge-impact-cost { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .badge-impact-relief { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
+    .badge-impact-ext { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+    .badge-impact-info { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .badge-pinned { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+
+    .memory-headline {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .memory-what {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .memory-what strong {
+      color: var(--navy-900);
+      margin-right: 0.3rem;
+    }
+    .memory-affected {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .memory-affected-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-right: 0.15rem;
+    }
+    .affected-chip {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.2rem 0.58rem;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+    }
+    .memory-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      padding-top: 0.35rem;
+      border-top: 1px dashed var(--border);
+    }
+    .memory-mkt-ctx {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 0.26rem 0.6rem;
+      border-radius: 8px;
+    }
+
+    /* ============================================================
+       V3: Tab 3 - Market & Converter (#panelMarket)
+       ============================================================ */
+    .market-panel-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .converter-card {
+      padding: 1.2rem 1.25rem;
+    }
+    .converter-inputs {
+      display: grid;
+      grid-template-columns: 1.2fr 1.4fr 1fr;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .converter-results-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+    .conv-result-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .conv-result-box.active-source {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .conv-result-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .conv-result-val {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--navy-900);
+      word-break: break-word;
+    }
+    .conv-result-rate {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .market-table-card {
+      padding: 1.15rem 1.25rem;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .mkt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      min-width: 560px;
+    }
+    .mkt-table th,
+    .mkt-table td {
+      padding: 0.72rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .mkt-table th {
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .mkt-table tbody tr:last-child td { border-bottom: none; }
+    .mkt-table tbody tr:hover { background: #f8fafc; }
+
     /* Embed Mode */
     body.embed-mode header,
+    body.embed-mode #marketStrip,
+    body.embed-mode #portalMainTabs,
+    body.embed-mode #panelMemory,
+    body.embed-mode #panelMarket,
     body.embed-mode .portal-hero,
     body.embed-mode #demoBanner,
     body.embed-mode .profile-bar,
@@ -1159,6 +1699,9 @@
     body.embed-mode .mobile-bottom-bar {
       display: none !important;
     }
+    body.embed-mode #panelCalendar {
+      display: block !important;
+    }
     body.embed-mode main {
       margin: 0.75rem auto;
       padding: 0 0.75rem;
@@ -1166,6 +1709,18 @@
 
     /* Tablet Breakpoint (<= 768px) */
     @media (max-width: 768px) {
+      .market-cards-track {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .pinned-memory-grid {
+        grid-template-columns: 1fr;
+      }
+      .converter-inputs {
+        grid-template-columns: 1fr;
+      }
+      .converter-results-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
       .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -1404,6 +1959,81 @@
       .modal-field-row { flex-direction: column; }
       .modal-field-row .btn-export { width: 100%; min-height: 44px; }
       #subscribeWebcalLink { width: 100%; min-height: 44px; }
+
+      /* V3 Mobile Overrides (<= 640px) */
+      .market-strip {
+        padding: 0.75rem 0.85rem 0.9rem;
+      }
+      .market-cards-track {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 0.6rem;
+        padding-bottom: 0.2rem;
+      }
+      .market-cards-track::-webkit-scrollbar { display: none; }
+      .mkt-card {
+        flex: 0 0 162px;
+        min-width: 162px;
+        scroll-snap-align: start;
+      }
+      .macro-strip {
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+      .macro-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        width: 100%;
+        padding-bottom: 0.15rem;
+      }
+      .macro-pills::-webkit-scrollbar { display: none; }
+      .macro-pill {
+        flex: 0 0 auto;
+        max-width: 250px;
+        scroll-snap-align: start;
+      }
+      .portal-main-tabs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.3rem;
+        padding: 0.32rem;
+      }
+      .portal-main-tab {
+        min-height: 44px;
+        padding: 0.42rem 0.35rem;
+        font-size: 0.73rem;
+        line-height: 1.22;
+        text-align: center;
+        flex-direction: column;
+        gap: 0.15rem;
+      }
+      .memory-filters-card { padding: 0.85rem 0.9rem; }
+      .memory-filter-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.4rem;
+      }
+      .timeline-card,
+      .pinned-card {
+        padding: 0.95rem;
+      }
+      .memory-card-foot {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .converter-card,
+      .market-table-card {
+        padding: 0.95rem;
+      }
+      .converter-results-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -1413,8 +2043,8 @@
       <div class="logo-area">
         <div class="logo-box">TR-UYUM</div>
         <div class="logo-titles">
-          <strong>Mevzuat Takvimi Portalı</strong>
-          <div class="logo-sub">99 Yıllık İş Günü Motoru • Sektörel Resmi Yükümlülük Paneli</div>
+          <strong>Ekonomi, Piyasa &amp; Mevzuat Portalı</strong>
+          <div class="logo-sub">Canlı Piyasa • Karar Hafızası • 99 Yıllık Takvim Motoru</div>
         </div>
       </div>
       <div class="nav-header-right">
@@ -1429,51 +2059,110 @@
     </div>
   </header>
 
-  <section class="portal-hero" aria-label="Yönetici Özeti">
-    <div class="hero-inner">
-      <div class="hero-top">
-        <div>
-          <div class="hero-eyebrow">2026–2125 RegTech Kontrol Merkezi</div>
-          <h1 class="hero-title">Türkiye Sektörel Mevzuat &amp; Resmi Evrak Takvimi</h1>
-          <p class="hero-desc">Vergi, SGK, bakanlık bildirimleri ve sektöre özel zorunlulukları resmi tatil kaydırmaları ve süre uzatımlarıyla tek ekrandan yönetin.</p>
+  <section id="marketStrip" class="market-strip" aria-label="Canlı Piyasa ve Temel Makro Rakamlar">
+    <div class="market-strip-inner">
+      <div class="market-strip-head">
+        <span class="market-strip-title">📊 Canlı Piyasa &amp; TCMB Göstergeleri</span>
+        <div class="market-strip-meta">
+          <span class="market-date-pill" id="marketUpdatedBadge">Veri bekleniyor...</span>
+          <button type="button" class="market-jump-btn" id="btnJumpToMarket">Çevirici &amp; Arşiv &rarr;</button>
         </div>
-        <div class="hero-context-pill" id="heroContextBadge">Ltd. Şti. • 2026</div>
       </div>
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label"><span>Toplam Yükümlülük</span><span class="kpi-dot blue"></span></div>
-          <div class="kpi-value" id="kpiTotal">0</div>
-          <div class="kpi-sub" id="kpiTotalSub">Seçili filtrelere uyan kalem</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label"><span>Sıradaki Son Gün</span><span class="kpi-dot amber"></span></div>
-          <div class="kpi-value" id="kpiNextDue">—</div>
-          <div class="kpi-sub" id="kpiNextSub">Tarih hesaplanıyor</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label"><span>Kaydırmalı / Uzatmalı</span><span class="kpi-dot purple"></span></div>
-          <div class="kpi-value" id="kpiShifted">0</div>
-          <div class="kpi-sub" id="kpiShiftedSub">Resmi tatil veya süre uzatımı</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label"><span>Uyum İlerlemesi</span><span class="kpi-dot emerald"></span></div>
-          <div class="kpi-value" id="kpiProgress">%0</div>
-          <div class="kpi-sub" id="kpiProgressSub">0 / 0 tamamlandı</div>
-          <div class="kpi-progress-track"><div class="kpi-progress-fill" id="kpiProgressFill"></div></div>
-        </div>
+      <div class="market-cards-track" id="marketCardsTrack"></div>
+      <div class="macro-strip" id="macroStrip">
+        <span class="macro-strip-label">Göz Önünde Kalsın &bull; Temel Makro Rakamlar:</span>
+        <div class="macro-pills" id="macroIndicatorsList"></div>
       </div>
     </div>
   </section>
 
   <main>
-    <div id="demoBanner" class="banner-demo">
-      <span>⚡ <strong>Canlı İnteraktif Demo Modu:</strong> Şirket Türü, Yıl (2026–2125), Sektör ve Ay sekmelerini değiştirerek 99 yıllık takvim motorunu ve iş günü kaydırmalarını anında test edebilirsiniz.</span>
-      <button type="button" class="banner-demo-close" aria-label="Bilgi bandını kapat" onclick="document.getElementById('demoBanner').style.display='none'">✕</button>
-    </div>
+    <nav id="portalMainTabs" class="portal-main-tabs" role="tablist" aria-label="Ana Portal Bölümleri">
+      <button type="button" class="portal-main-tab active" id="tabMemory" role="tab" aria-selected="true" aria-controls="panelMemory" data-main-tab="memory" tabindex="0">
+        <span>🏛️</span><span>Ekonomi &amp; Karar Hafızası</span>
+      </button>
+      <button type="button" class="portal-main-tab" id="tabCalendar" role="tab" aria-selected="false" aria-controls="panelCalendar" data-main-tab="calendar" tabindex="-1">
+        <span>📅</span><span>Mevzuat &amp; Beyanname Takvimi</span>
+      </button>
+      <button type="button" class="portal-main-tab" id="tabMarket" role="tab" aria-selected="false" aria-controls="panelMarket" data-main-tab="market" tabindex="-1">
+        <span>📈</span><span>Piyasa &amp; Çevirici</span>
+      </button>
+    </nav>
 
-    <div id="dataWarningBanner" class="banner-warn">
-      <strong>⚠️ Harici Veri Yüklenemedi:</strong> <code>data/rules.json</code> dosyasına ulaşılamadı ve gömülü kural verisi bulunamadı. Lütfen uygulamayı bir web sunucusu üzerinden açın veya derlenmiş çıktıyı kullanın.
-    </div>
+    <section id="panelMemory" class="portal-panel active" role="tabpanel" aria-labelledby="tabMemory">
+      <div class="pinned-memory-wrap" id="pinnedMemorySection">
+        <div class="memory-section-head">
+          <h2>📌 Göz Önünde Kalsın — Sabitlenen Kararlar</h2>
+          <a class="memory-archive-link" href="hafiza/">Tüm Karar Arşivi ↗</a>
+        </div>
+        <div class="pinned-memory-grid" id="pinnedMemoryGrid"></div>
+      </div>
+
+      <div class="portal-card memory-filters-card">
+        <div class="memory-filter-row">
+          <span class="strip-label">Kategori:</span>
+          <div class="tab-strip" id="memoryCategoryTabs" role="tablist" aria-label="Karar Kategorisi Filtresi"></div>
+        </div>
+        <div class="memory-filter-row">
+          <span class="strip-label">Etki:</span>
+          <div class="tab-strip" id="memoryImpactTabs" role="tablist" aria-label="Karar Etkisi Filtresi"></div>
+        </div>
+        <div class="memory-search-row">
+          <div class="memory-search-input-wrap">
+            <input type="text" id="memorySearchInput" aria-label="Karar hafızasında ara" placeholder="Karar, kurum, tebliğ veya etkilenen kesim ara (örn: KDV, TCMB, asgari)..." />
+          </div>
+          <span class="memory-count-pill" id="memoryCountLabel">0 Karar</span>
+        </div>
+      </div>
+
+      <div class="timeline-list" id="timelineList"></div>
+    </section>
+
+    <section id="panelCalendar" class="portal-panel" role="tabpanel" aria-labelledby="tabCalendar" hidden>
+      <section class="portal-hero" aria-label="Yönetici Özeti">
+        <div class="hero-inner">
+          <div class="hero-top">
+            <div>
+              <div class="hero-eyebrow">2026–2125 RegTech Kontrol Merkezi</div>
+              <h1 class="hero-title">Türkiye Sektörel Mevzuat &amp; Resmi Evrak Takvimi</h1>
+              <p class="hero-desc">Vergi, SGK, bakanlık bildirimleri ve sektöre özel zorunlulukları resmi tatil kaydırmaları ve süre uzatımlarıyla tek ekrandan yönetin.</p>
+            </div>
+            <div class="hero-context-pill" id="heroContextBadge">Ltd. Şti. • 2026</div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label"><span>Toplam Yükümlülük</span><span class="kpi-dot blue"></span></div>
+              <div class="kpi-value" id="kpiTotal">0</div>
+              <div class="kpi-sub" id="kpiTotalSub">Seçili filtrelere uyan kalem</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span>Sıradaki Son Gün</span><span class="kpi-dot amber"></span></div>
+              <div class="kpi-value" id="kpiNextDue">—</div>
+              <div class="kpi-sub" id="kpiNextSub">Tarih hesaplanıyor</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span>Kaydırmalı / Uzatmalı</span><span class="kpi-dot purple"></span></div>
+              <div class="kpi-value" id="kpiShifted">0</div>
+              <div class="kpi-sub" id="kpiShiftedSub">Resmi tatil veya süre uzatımı</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label"><span>Uyum İlerlemesi</span><span class="kpi-dot emerald"></span></div>
+              <div class="kpi-value" id="kpiProgress">%0</div>
+              <div class="kpi-sub" id="kpiProgressSub">0 / 0 tamamlandı</div>
+              <div class="kpi-progress-track"><div class="kpi-progress-fill" id="kpiProgressFill"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="demoBanner" class="banner-demo">
+        <span>⚡ <strong>Canlı İnteraktif Demo Modu:</strong> Şirket Türü, Yıl (2026–2125), Sektör ve Ay sekmelerini değiştirerek 99 yıllık takvim motorunu ve iş günü kaydırmalarını anında test edebilirsiniz.</span>
+        <button type="button" class="banner-demo-close" aria-label="Bilgi bandını kapat" onclick="document.getElementById('demoBanner').style.display='none'">✕</button>
+      </div>
+
+      <div id="dataWarningBanner" class="banner-warn">
+        <strong>⚠️ Harici Veri Yüklenemedi:</strong> <code>data/rules.json</code> dosyasına ulaşılamadı ve gömülü kural verisi bulunamadı. Lütfen uygulamayı bir web sunucusu üzerinden açın veya derlenmiş çıktıyı kullanın.
+      </div>
 
     <div class="portal-card profile-bar" id="profileBar">
       <div class="profile-bar-left">
@@ -1619,6 +2308,87 @@
         <span class="badge">Unicode CLDR Takvim Motoru</span>
       </div>
     </section>
+    </section>
+
+    <section id="panelMarket" class="portal-panel" role="tabpanel" aria-labelledby="tabMarket" hidden>
+      <div class="market-panel-stack">
+        <div class="portal-card converter-card" id="marketConverterCard">
+          <div class="memory-section-head">
+            <h2>💱 Anlık Sade Döviz &amp; Kıymetli Maden Çevirici</h2>
+            <span class="memory-count-pill" id="converterSourceBadge">TCMB &amp; Piyasa Verisi</span>
+          </div>
+          <div class="converter-inputs">
+            <div class="ctrl-group">
+              <label for="convAmount">Miktar</label>
+              <input type="number" id="convAmount" value="1000" min="0" step="any" />
+            </div>
+            <div class="ctrl-group">
+              <label for="convUnit">Kaynak Birim</label>
+              <select id="convUnit">
+                <option value="TRY" selected>Türk Lirası (TL / ₺)</option>
+                <option value="USD">ABD Doları (USD / $)</option>
+                <option value="EUR">Euro (EUR / €)</option>
+                <option value="GBP">İngiliz Sterlini (GBP / £)</option>
+                <option value="XAU_GRAM">Gram Altın (TL)</option>
+                <option value="XAG_GRAM">Gram Gümüş (TL)</option>
+              </select>
+            </div>
+            <div class="ctrl-group">
+              <label for="convRateType">Kur Bazı</label>
+              <select id="convRateType">
+                <option value="selling" selected>TCMB Satış</option>
+                <option value="buying">TCMB Alış</option>
+              </select>
+            </div>
+          </div>
+          <div class="converter-results-grid" id="convResultsGrid"></div>
+        </div>
+
+        <div class="portal-card market-table-card">
+          <div class="memory-section-head">
+            <h2>🏦 TCMB Alış / Satış &amp; Değerli Maden Tablosu</h2>
+            <span class="memory-count-pill" id="marketTableDateBadge">—</span>
+          </div>
+          <div class="table-wrap">
+            <table class="mkt-table">
+              <thead>
+                <tr>
+                  <th>Birim / Varlık</th>
+                  <th>Alış</th>
+                  <th>Satış / Kapanış</th>
+                  <th>Günlük Değişim</th>
+                  <th>Son Günler Trendi</th>
+                </tr>
+              </thead>
+              <tbody id="marketRatesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="portal-card market-table-card">
+          <div class="memory-section-head">
+            <h2>📅 Son Günler Kapanış Arşivi</h2>
+            <span class="memory-count-pill" id="marketHistoryCountBadge">0 Gün</span>
+          </div>
+          <div class="table-wrap">
+            <table class="mkt-table">
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>USD/TRY</th>
+                  <th>EUR/TRY</th>
+                  <th>GBP/TRY</th>
+                  <th>Gram Altın (₺)</th>
+                  <th>Ons Altın ($)</th>
+                  <th>Gram Gümüş (₺)</th>
+                </tr>
+              </thead>
+              <tbody id="marketHistoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -1689,6 +2459,9 @@
     const EMBEDDED_RULES = /*__EMBEDDED_RULES_JSON__*/[];
     const EMBEDDED_SECTORS = /*__EMBEDDED_SECTORS_JSON__*/[];
     const EMBEDDED_OVERRIDES = /*__EMBEDDED_OVERRIDES_JSON__*/{};
+    const EMBEDDED_TIMELINE = /*__EMBEDDED_TIMELINE_JSON__*/[];
+    const EMBEDDED_MARKET = /*__EMBEDDED_MARKET_JSON__*/{};
+    const EMBEDDED_MARKET_HISTORY = /*__EMBEDDED_MARKET_HISTORY_JSON__*/[];
 
     const FALLBACK_SECTORS = [
       { slug: 'hizmet', name: 'Hizmet / Yazılım', label: 'Hizmet / Yazılım', icon: '💻' },
@@ -1709,6 +2482,13 @@
     let rules = Array.isArray(EMBEDDED_RULES) ? EMBEDDED_RULES : [];
     let sectors = (Array.isArray(EMBEDDED_SECTORS) && EMBEDDED_SECTORS.length > 0) ? EMBEDDED_SECTORS : FALLBACK_SECTORS;
     let overrides = (EMBEDDED_OVERRIDES && typeof EMBEDDED_OVERRIDES === 'object' && !Array.isArray(EMBEDDED_OVERRIDES)) ? EMBEDDED_OVERRIDES : {};
+    let timelineEvents = Array.isArray(EMBEDDED_TIMELINE) ? EMBEDDED_TIMELINE : [];
+    let marketSnapshot = (EMBEDDED_MARKET && typeof EMBEDDED_MARKET === 'object' && !Array.isArray(EMBEDDED_MARKET)) ? EMBEDDED_MARKET : {};
+    let marketHistory = Array.isArray(EMBEDDED_MARKET_HISTORY) ? EMBEDDED_MARKET_HISTORY : [];
+    let activeMainTab = 'memory';
+    let selectedMemoryCategory = 'all';
+    let selectedMemoryImpact = 'all';
+    let memorySearchQuery = '';
     let overridesMap = new Map();
     let holidaysSet = new Set();
     let selectedSector = 'hizmet';
@@ -2104,11 +2884,14 @@
         const baseUrl = (loc.origin && loc.origin !== 'null')
           ? (loc.origin + loc.pathname.substring(0, loc.pathname.lastIndexOf('/') + 1))
           : '';
-        const [rulesRes, holidaysRes, sectorsRes, overridesRes] = await Promise.allSettled([
+        const [rulesRes, holidaysRes, sectorsRes, overridesRes, timelineRes, marketRes, historyRes] = await Promise.allSettled([
           fetch(`${baseUrl}data/rules.json${cacheBuster}`),
           fetch(`${baseUrl}data/holidays.json${cacheBuster}`),
           fetch(`${baseUrl}data/sectors.json${cacheBuster}`),
-          fetch(`${baseUrl}data/overrides.json${cacheBuster}`)
+          fetch(`${baseUrl}data/overrides.json${cacheBuster}`),
+          fetch(`${baseUrl}data/timeline.json${cacheBuster}`),
+          fetch(`${baseUrl}data/market_snapshot.json${cacheBuster}`),
+          fetch(`${baseUrl}data/market_history.json${cacheBuster}`)
         ]);
 
         if (rulesRes.status === 'fulfilled' && rulesRes.value && rulesRes.value.ok) {
@@ -2156,6 +2939,47 @@
             console.warn("overrides.json ayrıştırılamadı", err);
           }
         }
+
+        if (timelineRes.status === 'fulfilled' && timelineRes.value && timelineRes.value.ok) {
+          try {
+            const tlData = await timelineRes.value.json();
+            if (Array.isArray(tlData)) {
+              timelineEvents = tlData;
+            } else if (tlData && Array.isArray(tlData.events)) {
+              timelineEvents = tlData.events;
+            } else if (tlData && Array.isArray(tlData.timeline)) {
+              timelineEvents = tlData.timeline;
+            }
+          } catch (err) {
+            console.warn("timeline.json ayrıştırılamadı", err);
+          }
+        }
+
+        if (marketRes.status === 'fulfilled' && marketRes.value && marketRes.value.ok) {
+          try {
+            const mObj = await marketRes.value.json();
+            if (mObj && typeof mObj === 'object' && !Array.isArray(mObj)) {
+              marketSnapshot = mObj;
+            }
+          } catch (err) {
+            console.warn("market_snapshot.json ayrıştırılamadı", err);
+          }
+        }
+
+        if (historyRes.status === 'fulfilled' && historyRes.value && historyRes.value.ok) {
+          try {
+            const mhData = await historyRes.value.json();
+            if (Array.isArray(mhData)) {
+              marketHistory = mhData;
+            } else if (mhData && Array.isArray(mhData.history)) {
+              marketHistory = mhData.history;
+            } else if (mhData && Array.isArray(mhData.days)) {
+              marketHistory = mhData.days;
+            }
+          } catch (err) {
+            console.warn("market_history.json ayrıştırılamadı", err);
+          }
+        }
       } catch (e) {
         console.warn("Harici veri yüklenemedi", e);
       }
@@ -2164,6 +2988,9 @@
       externalLoadError = !rulesFetchOk && (!Array.isArray(rules) || rules.length === 0);
       renderSectorPills();
       render();
+      renderMarketStrip();
+      renderMemoryPortal();
+      renderMarketPortal();
     }
 
     function selectSector(sector) {
@@ -2727,7 +3554,654 @@
         selectedSector = paramSector;
         hasFilterOverride = true;
       }
-      return { isEmbed, hasFilterOverride };
+
+      const rawTab = (params.get('tab') || '').toLocaleLowerCase('tr-TR').trim();
+      let initialTab = 'memory';
+      if (isEmbed || rawTab === 'takvim' || rawTab === 'calendar') {
+        initialTab = 'calendar';
+      } else if (rawTab === 'piyasa' || rawTab === 'market') {
+        initialTab = 'market';
+      } else if (rawTab === 'hafiza' || rawTab === 'memory') {
+        initialTab = 'memory';
+      }
+
+      return { isEmbed, hasFilterOverride, initialTab };
+    }
+
+    function toFiniteNumber(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : null;
+      if (typeof val === 'string') {
+        const cleaned = val.trim().replace(/\s+/g, '').replace(',', '.');
+        if (!cleaned) return null;
+        const num = Number(cleaned);
+        return Number.isFinite(num) ? num : null;
+      }
+      return null;
+    }
+
+    function formatTrNumber(val, decimals = 2) {
+      const num = toFiniteNumber(val);
+      if (num == null) return '—';
+      return new Intl.NumberFormat('tr-TR', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }).format(num);
+    }
+
+    function formatChangeBadge(pct) {
+      const num = toFiniteNumber(pct);
+      if (num == null) return { text: '0,00%', cls: 'flat' };
+      const sign = num > 0 ? '+' : '';
+      const cls = num > 0.005 ? 'up' : (num < -0.005 ? 'down' : 'flat');
+      return { text: `${sign}${formatTrNumber(num, 2)}%`, cls };
+    }
+
+    function normalizeHistoryList() {
+      const raw = Array.isArray(marketHistory) ? marketHistory : [];
+      const items = raw.map(entry => {
+        if (!entry || typeof entry !== 'object') return null;
+        const date = String(entry.date || entry.tcmb_date || '').trim();
+        const cur = (entry.currencies && typeof entry.currencies === 'object') ? entry.currencies : {};
+        const met = (entry.metals && typeof entry.metals === 'object') ? entry.metals : {};
+        const pickNum = (...cands) => {
+          for (const c of cands) {
+            if (c && typeof c === 'object') {
+              const nested = toFiniteNumber(c.selling ?? c.price ?? c.value ?? c.close ?? c.buying);
+              if (nested != null) return nested;
+            } else {
+              const n = toFiniteNumber(c);
+              if (n != null) return n;
+            }
+          }
+          return null;
+        };
+        return {
+          date,
+          usd: pickNum(entry.usd_try, entry.usd_selling, entry.usd, cur.USD, cur.usd),
+          eur: pickNum(entry.eur_try, entry.eur_selling, entry.eur, cur.EUR, cur.eur),
+          gbp: pickNum(entry.gbp_try, entry.gbp_selling, entry.gbp, cur.GBP, cur.gbp),
+          gram_gold: pickNum(entry.gram_gold_try, entry.gram_altin_try, entry.gram_gold, entry.gram_altin, met.gram_gold_try, met.gram_altin_try, met.gram_gold, met.gram_altin),
+          ons_gold: pickNum(entry.ons_gold_usd, entry.ons_altin_usd, entry.gold_ons_usd, entry.ons_gold, entry.ons_altin, entry.xau_usd, met.ons_gold_usd, met.ons_altin_usd, met.ons_gold, met.ons_altin),
+          gram_silver: pickNum(entry.gram_silver_try, entry.gram_gumus_try, entry.gram_silver, entry.gram_gumus, met.gram_silver_try, met.gram_gumus_try, met.gram_silver, met.gram_gumus)
+        };
+      }).filter(Boolean);
+      items.sort((a, b) => a.date.localeCompare(b.date));
+      return items;
+    }
+
+    function normalizeMarketItems() {
+      const snap = (marketSnapshot && typeof marketSnapshot === 'object') ? marketSnapshot : {};
+      const history = normalizeHistoryList();
+      const curObj = (snap.currencies && typeof snap.currencies === 'object')
+        ? snap.currencies
+        : ((snap.rates && typeof snap.rates === 'object') ? snap.rates : {});
+      const metObj = (snap.metals && typeof snap.metals === 'object')
+        ? snap.metals
+        : ((snap.commodities && typeof snap.commodities === 'object') ? snap.commodities : {});
+
+      const findInCollection = (coll, codes) => {
+        if (Array.isArray(coll)) {
+          for (const code of codes) {
+            const found = coll.find(item => item && (
+              String(item.code || item.id || '').toUpperCase() === code.toUpperCase()
+            ));
+            if (found) return found;
+          }
+          return null;
+        }
+        if (coll && typeof coll === 'object') {
+          for (const code of codes) {
+            if (coll[code] != null) return coll[code];
+          }
+        }
+        return null;
+      };
+
+      const computeFallbackChange = (histKey, currentVal) => {
+        if (history.length < 2) return null;
+        const series = history.map(h => h[histKey]).filter(v => v != null && v > 0);
+        if (series.length < 2) return null;
+        const last = currentVal != null ? currentVal : series[series.length - 1];
+        const prev = (currentVal != null && Math.abs(currentVal - series[series.length - 1]) > 1e-6)
+          ? series[series.length - 1]
+          : series[series.length - 2];
+        if (!prev) return null;
+        return ((last - prev) / prev) * 100;
+      };
+
+      const buildItem = (spec) => {
+        let raw = findInCollection(spec.group === 'cur' ? curObj : metObj, spec.keys);
+        if (raw == null) {
+          for (const k of spec.topKeys) {
+            if (snap[k] != null) { raw = snap[k]; break; }
+          }
+        }
+        let buying = null;
+        let selling = null;
+        let changePct = null;
+        if (raw && typeof raw === 'object') {
+          buying = toFiniteNumber(raw.buy ?? raw.buying ?? raw.forex_buying ?? raw.alis ?? raw.bid);
+          selling = toFiniteNumber(raw.sell ?? raw.selling ?? raw.forex_selling ?? raw.satis ?? raw.price ?? raw.close ?? raw.value ?? raw.ask);
+          changePct = toFiniteNumber(raw.change_pct ?? raw.change_percent ?? raw.pct_change ?? raw.change);
+        } else if (raw != null) {
+          selling = toFiniteNumber(raw);
+        }
+        if (selling == null && history.length > 0) {
+          const latestHist = history[history.length - 1][spec.histKey];
+          if (latestHist != null) selling = latestHist;
+        }
+        if (changePct == null) {
+          changePct = computeFallbackChange(spec.histKey, selling);
+        }
+        const series = history.map(h => h[spec.histKey]).filter(v => v != null);
+        if (selling != null && (series.length === 0 || Math.abs(series[series.length - 1] - selling) > 1e-6)) {
+          series.push(selling);
+        }
+        return {
+          id: spec.id,
+          code: spec.code,
+          name: spec.name,
+          unitSymbol: spec.unitSymbol,
+          decimals: spec.decimals,
+          buying,
+          selling,
+          changePct,
+          series: series.slice(-30)
+        };
+      };
+
+      const specs = [
+        { id: 'USD', group: 'cur', keys: ['USD', 'usd', 'USD_TRY'], topKeys: ['usd_try', 'usd'], histKey: 'usd', code: 'USD/TRY', name: 'ABD Doları', unitSymbol: '₺', decimals: 2 },
+        { id: 'EUR', group: 'cur', keys: ['EUR', 'eur', 'EUR_TRY'], topKeys: ['eur_try', 'eur'], histKey: 'eur', code: 'EUR/TRY', name: 'Euro', unitSymbol: '₺', decimals: 2 },
+        { id: 'GBP', group: 'cur', keys: ['GBP', 'gbp', 'GBP_TRY'], topKeys: ['gbp_try', 'gbp'], histKey: 'gbp', code: 'GBP/TRY', name: 'İngiliz Sterlini', unitSymbol: '₺', decimals: 2 },
+        { id: 'XAU_GRAM', group: 'met', keys: ['GRAM_ALTIN', 'gram_gold_try', 'gram_altin_try', 'gram_gold', 'gram_altin', 'XAU_GRAM', 'XAU_TRY'], topKeys: ['gram_gold_try', 'gram_altin_try', 'gram_gold', 'gram_altin'], histKey: 'gram_gold', code: 'Gram Altın (TL)', name: 'Gram Altın', unitSymbol: '₺', decimals: 2 },
+        { id: 'XAU_ONS', group: 'met', keys: ['XAU_USD', 'ons_gold_usd', 'ons_altin_usd', 'gold_ons_usd', 'ons_gold', 'ons_altin'], topKeys: ['ons_gold_usd', 'ons_altin_usd', 'gold_ons_usd', 'ons_gold', 'xau_usd'], histKey: 'ons_gold', code: 'Ons Altın ($)', name: 'Ons Altın', unitSymbol: '$', decimals: 2 },
+        { id: 'XAG_GRAM', group: 'met', keys: ['GRAM_GUMUS', 'gram_silver_try', 'gram_gumus_try', 'gram_silver', 'gram_gumus', 'XAG_GRAM', 'XAG_TRY'], topKeys: ['gram_silver_try', 'gram_gumus_try', 'gram_silver', 'gram_gumus'], histKey: 'gram_silver', code: 'Gram Gümüş (TL)', name: 'Gram Gümüş', unitSymbol: '₺', decimals: 2 }
+      ];
+
+      return specs.map(buildItem);
+    }
+
+    function buildSparklineSvg(values, changePct, darkBg = true) {
+      const pts = Array.isArray(values) ? values.map(toFiniteNumber).filter(v => v != null) : [];
+      const chg = toFiniteNumber(changePct);
+      const stroke = chg != null && chg > 0.005
+        ? (darkBg ? '#34d399' : '#059669')
+        : (chg != null && chg < -0.005
+          ? (darkBg ? '#f87171' : '#dc2626')
+          : (darkBg ? '#94a3b8' : '#64748b'));
+
+      if (pts.length < 2) {
+        return `<svg class="mkt-spark" viewBox="0 0 80 24" aria-hidden="true"><line x1="2" y1="12" x2="78" y2="12" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.55" /></svg>`;
+      }
+
+      const min = Math.min(...pts);
+      const max = Math.max(...pts);
+      const coords = pts.map((v, idx) => {
+        const x = 2 + (idx / (pts.length - 1)) * 76;
+        const y = (max === min) ? 12 : (21 - ((v - min) / (max - min)) * 18);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      const lastCoord = coords[coords.length - 1].split(',');
+      return `<svg class="mkt-spark" viewBox="0 0 80 24" aria-hidden="true"><polyline fill="none" stroke="${stroke}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" points="${coords.join(' ')}" /><circle cx="${lastCoord[0]}" cy="${lastCoord[1]}" r="2.2" fill="${stroke}" /></svg>`;
+    }
+
+    function renderMarketStrip() {
+      const cardsTrack = document.getElementById('marketCardsTrack');
+      const macroList = document.getElementById('macroIndicatorsList');
+      const macroStrip = document.getElementById('macroStrip');
+      const updatedBadge = document.getElementById('marketUpdatedBadge');
+
+      const snap = (marketSnapshot && typeof marketSnapshot === 'object') ? marketSnapshot : {};
+      const dateRaw = snap.tcmb_date || snap.updated_at || snap.date || '';
+      if (updatedBadge) {
+        if (dateRaw) {
+          const isoPart = /^\d{4}-\d{2}-\d{2}/.test(String(dateRaw)) ? String(dateRaw).slice(0, 10) : '';
+          const prettyDate = isoPart ? formatTurkishDate(isoPart) : String(dateRaw);
+          updatedBadge.textContent = `TCMB / Piyasa: ${prettyDate}`;
+        } else {
+          updatedBadge.textContent = 'Piyasa Verisi Bekleniyor';
+        }
+      }
+
+      const items = normalizeMarketItems();
+      if (cardsTrack) {
+        cardsTrack.innerHTML = items.map(item => {
+          const priceStr = item.selling != null
+            ? (item.unitSymbol === '$' ? `$${formatTrNumber(item.selling, item.decimals)}` : `${formatTrNumber(item.selling, item.decimals)} ${item.unitSymbol}`)
+            : '—';
+          const chg = formatChangeBadge(item.changePct);
+          const subText = (item.buying != null && item.selling != null)
+            ? `Alış: ${formatTrNumber(item.buying, item.decimals)} • Satış: ${formatTrNumber(item.selling, item.decimals)}`
+            : (item.id === 'XAU_ONS' ? 'Küresel Spot ($)' : 'Güncel Kapanış / Kur');
+          const spark = buildSparklineSvg(item.series, item.changePct, true);
+
+          return `
+            <div class="mkt-card">
+              <div class="mkt-top">
+                <span class="mkt-code">${escapeHtml(item.code)}</span>
+                <span class="mkt-chg ${escapeHtml(chg.cls)}">${escapeHtml(chg.text)}</span>
+              </div>
+              <div class="mkt-mid">
+                <span class="mkt-price">${escapeHtml(priceStr)}</span>
+                ${spark}
+              </div>
+              <div class="mkt-sub" title="${escapeHtml(subText)}">${escapeHtml(subText)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const macros = Array.isArray(snap.macro_indicators) ? snap.macro_indicators : [];
+      if (macroStrip && macroList) {
+        if (macros.length === 0) {
+          macroList.innerHTML = `<span class="macro-pill"><span class="macro-pill-top">Makro göstergeler veri akışıyla güncellenir.</span></span>`;
+        } else {
+          macroList.innerHTML = macros.map(m => {
+            if (!m || typeof m !== 'object') return '';
+            const titleText = String(m.label || m.name || '').trim();
+            const valText = String(m.value ?? '').trim();
+            const noteText = String(m.plain_note || m.note || '').trim();
+            return `
+              <div class="macro-pill" ${noteText ? `title="${escapeHtml(noteText)}"` : ''}>
+                <div class="macro-pill-top">
+                  <span>${escapeHtml(titleText)}:</span>
+                  <span class="macro-pill-val">${escapeHtml(valText)}</span>
+                </div>
+                ${noteText ? `<div class="macro-pill-note">${escapeHtml(noteText)}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    const MEMORY_CATEGORIES = [
+      { key: 'all', label: 'Tümü' },
+      { key: 'vergi', label: 'Vergi' },
+      { key: 'merkez-bankasi', label: 'Merkez Bankası' },
+      { key: 'calisma-sgk', label: 'Çalışma & SGK' },
+      { key: 'piyasa-makro', label: 'Piyasa & Makro' },
+      { key: 'sektorel', label: 'Sektörel' }
+    ];
+
+    const MEMORY_IMPACTS = [
+      { key: 'all', label: 'Tümü' },
+      { key: 'maliyet-artisi', label: 'Maliyet Artışı' },
+      { key: 'kolaylik-tesvik', label: 'Kolaylık / Teşvik' },
+      { key: 'sure-uzatimi', label: 'Süre Uzatımı' },
+      { key: 'bilgilendirme', label: 'Bilgilendirme' }
+    ];
+
+    function normalizeMemoryCategoryKey(raw) {
+      const s = String(raw || '').toLocaleLowerCase('tr-TR').trim();
+      if (!s) return 'piyasa-makro';
+      if (s.includes('vergi') || s.includes('gib') || s === 'tax') return 'vergi';
+      if (s.includes('merkez') || s.includes('tcmb') || s.includes('faiz') || s.includes('para')) return 'merkez-bankasi';
+      if (s.includes('çalışma') || s.includes('calisma') || s.includes('sgk') || s.includes('asgari') || s.includes('istihdam')) return 'calisma-sgk';
+      if (s.includes('sektör') || s.includes('sektor')) return 'sektorel';
+      if (s.includes('piyasa') || s.includes('makro') || s.includes('enflasyon') || s.includes('ekonomi')) return 'piyasa-makro';
+      return 'piyasa-makro';
+    }
+
+    function getMemoryCategoryLabel(raw) {
+      const key = normalizeMemoryCategoryKey(raw);
+      const found = MEMORY_CATEGORIES.find(c => c.key === key);
+      return (raw && String(raw).trim().length > 0 && !/^[a-z0-9_-]+$/.test(String(raw).trim()))
+        ? String(raw).trim()
+        : (found ? found.label : 'Piyasa & Makro');
+    }
+
+    function normalizeMemoryImpact(raw) {
+      const s = String(raw || '').toLocaleLowerCase('tr-TR').trim();
+      if (s.includes('maliyet') || s.includes('artış') || s.includes('artis') || s.includes('zam') || s === 'cost_increase') {
+        return { key: 'maliyet-artisi', label: 'Maliyet Artışı', cardCls: 'impact-cost', badgeCls: 'badge-impact-cost' };
+      }
+      if (s.includes('kolaylık') || s.includes('kolaylik') || s.includes('teşvik') || s.includes('tesvik') || s.includes('indirim') || s === 'incentive' || s === 'relief') {
+        return { key: 'kolaylik-tesvik', label: 'Kolaylık / Teşvik', cardCls: 'impact-relief', badgeCls: 'badge-impact-relief' };
+      }
+      if (s.includes('uzat') || s.includes('ertele') || s === 'extension') {
+        return { key: 'sure-uzatimi', label: 'Süre Uzatımı', cardCls: 'impact-ext', badgeCls: 'badge-impact-ext' };
+      }
+      return { key: 'bilgilendirme', label: 'Bilgilendirme', cardCls: 'impact-info', badgeCls: 'badge-impact-info' };
+    }
+
+    function resolveOfficialSourceInfo(ev) {
+      if (!ev || typeof ev !== 'object') return { label: '', url: null };
+      let label = '';
+      let rawUrl = '';
+      if (ev.official_source && typeof ev.official_source === 'object') {
+        label = String(ev.official_source.name || ev.official_source.label || ev.official_source.title || 'Resmi Kaynak').trim();
+        rawUrl = String(ev.official_source.url || ev.official_source.href || '').trim();
+      } else {
+        const srcStr = typeof ev.official_source === 'string' ? ev.official_source.trim() : '';
+        if (safeHttpsUrl(srcStr)) {
+          rawUrl = srcStr;
+          label = String(ev.source_name || ev.source_label || 'Resmi Kaynak').trim();
+        } else {
+          label = srcStr || String(ev.source_name || '').trim();
+          rawUrl = String(ev.official_source_url || ev.source_url || ev.url || '').trim();
+        }
+      }
+      return { label, url: safeHttpsUrl(rawUrl) };
+    }
+
+    function formatMarketContextText(ctx) {
+      if (!ctx) return '';
+      if (typeof ctx === 'string') return ctx.trim();
+      if (typeof ctx !== 'object') return '';
+      const parts = [];
+      const usd = toFiniteNumber(ctx.usd_try ?? ctx.usd);
+      const eur = toFiniteNumber(ctx.eur_try ?? ctx.eur);
+      const gold = toFiniteNumber(ctx.gram_gold_try ?? ctx.gram_altin_try ?? ctx.gram_gold ?? ctx.gram_altin);
+      const policy = ctx.policy_rate ?? ctx.tcmb_rate;
+      if (usd != null) parts.push(`USD: ${formatTrNumber(usd, 2)} ₺`);
+      if (eur != null) parts.push(`EUR: ${formatTrNumber(eur, 2)} ₺`);
+      if (gold != null) parts.push(`Gr. Altın: ${formatTrNumber(gold, 0)} ₺`);
+      if (policy != null && String(policy).trim()) {
+        const pStr = String(policy).trim();
+        parts.push(/faiz|kur|oran/i.test(pStr) ? pStr : `Politika Faizi: ${pStr}`);
+      }
+      if (ctx.note && String(ctx.note).trim()) parts.push(String(ctx.note).trim());
+      return parts.join(' • ');
+    }
+
+    function buildMemoryCardHtml(ev, isPinnedCard) {
+      const catLabel = getMemoryCategoryLabel(ev.category);
+      const imp = normalizeMemoryImpact(ev.impact || ev.impact_type || ev.effect);
+      const dateStr = formatTurkishDate(ev.date || '');
+      const headline = String(ev.headline || ev.title || '').trim();
+      const plainSummary = String(ev.plain_summary || ev.summary || '').trim();
+      const affectedList = Array.isArray(ev.who_is_affected)
+        ? ev.who_is_affected.map(x => String(x || '').trim()).filter(Boolean)
+        : (typeof ev.who_is_affected === 'string' && ev.who_is_affected.trim()
+          ? ev.who_is_affected.split(',').map(x => x.trim()).filter(Boolean)
+          : []);
+      const mktCtx = formatMarketContextText(ev.macro_context || ev.market_context || ev.market_snapshot);
+      const srcInfo = resolveOfficialSourceInfo(ev);
+      const validEventId = (typeof ev.id === 'string' && /^[a-zA-Z0-9_-]+$/.test(ev.id)) ? ev.id : null;
+
+      const affectedHtml = affectedList.length > 0
+        ? `<div class="memory-affected"><span class="memory-affected-label">Kimi Etkiler?</span>${affectedList.map(a => `<span class="affected-chip">${escapeHtml(a)}</span>`).join('')}</div>`
+        : '';
+
+      const detailLinkHtml = validEventId
+        ? `<a class="task-link-btn" href="karar/${encodeURIComponent(validEventId)}/">Kalıcı Sayfa ↗</a>`
+        : '';
+      const sourceLinkHtml = srcInfo.url
+        ? `<a class="task-link-btn portal" href="${escapeHtml(srcInfo.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(srcInfo.label || 'Resmi Kaynak')} ↗</a>`
+        : (srcInfo.label ? `<span class="badge">${escapeHtml(srcInfo.label)}</span>` : '');
+
+      return `
+        <article class="${isPinnedCard ? 'pinned-card' : `timeline-card ${escapeHtml(imp.cardCls)}`}">
+          <div class="memory-meta-row">
+            <div class="memory-badges">
+              ${dateStr ? `<span class="memory-date-badge">${escapeHtml(dateStr)}</span>` : ''}
+              <span class="badge badge-cat">${escapeHtml(catLabel)}</span>
+              <span class="badge ${escapeHtml(imp.badgeCls)}">${escapeHtml(imp.label)}</span>
+              ${ev.pinned === true ? '<span class="badge badge-pinned">📌 Sabitlenen Karar</span>' : ''}
+            </div>
+          </div>
+          <h3 class="memory-headline">${escapeHtml(headline)}</h3>
+          ${plainSummary ? `<div class="memory-what"><strong>Ne Oldu?</strong>${escapeHtml(plainSummary)}</div>` : ''}
+          ${affectedHtml}
+          <div class="memory-card-foot">
+            ${mktCtx ? `<span class="memory-mkt-ctx">📊 ${escapeHtml(mktCtx)}</span>` : '<span></span>'}
+            <span class="task-actions-links">
+              ${detailLinkHtml}
+              ${sourceLinkHtml}
+            </span>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderMemoryPortal() {
+      const pinnedSection = document.getElementById('pinnedMemorySection');
+      const pinnedGrid = document.getElementById('pinnedMemoryGrid');
+      const catTabsEl = document.getElementById('memoryCategoryTabs');
+      const impTabsEl = document.getElementById('memoryImpactTabs');
+      const countLabelEl = document.getElementById('memoryCountLabel');
+      const listEl = document.getElementById('timelineList');
+
+      const allEvents = Array.isArray(timelineEvents)
+        ? [...timelineEvents].filter(ev => ev && typeof ev === 'object')
+        : [];
+      allEvents.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+      const pinnedEvents = allEvents.filter(ev => ev.pinned === true);
+      if (pinnedSection && pinnedGrid) {
+        if (pinnedEvents.length > 0) {
+          pinnedSection.style.display = 'block';
+          pinnedGrid.innerHTML = pinnedEvents.map(ev => buildMemoryCardHtml(ev, true)).join('');
+        } else {
+          pinnedSection.style.display = 'block';
+          pinnedGrid.innerHTML = `
+            <div class="portal-card" style="grid-column:1 / -1; padding:1rem 1.15rem; color:var(--muted); font-size:0.86rem;">
+              Sabitlenen önemli ekonomi/mevzuat kararları yayınlandığında burada göz önünde tutulur.
+            </div>
+          `;
+        }
+      }
+
+      if (catTabsEl) {
+        const catCounts = new Map();
+        MEMORY_CATEGORIES.forEach(c => catCounts.set(c.key, 0));
+        catCounts.set('all', allEvents.length);
+        allEvents.forEach(ev => {
+          const k = normalizeMemoryCategoryKey(ev.category);
+          catCounts.set(k, (catCounts.get(k) || 0) + 1);
+        });
+        catTabsEl.innerHTML = MEMORY_CATEGORIES.map(c => {
+          const isActive = selectedMemoryCategory === c.key;
+          return `<button type="button" class="tab-btn${isActive ? ' active' : ''}" role="tab" aria-selected="${isActive}" data-mem-cat="${escapeHtml(c.key)}">${escapeHtml(c.label)} <span class="tab-count">${catCounts.get(c.key) || 0}</span></button>`;
+        }).join('');
+      }
+
+      if (impTabsEl) {
+        const impCounts = new Map();
+        MEMORY_IMPACTS.forEach(i => impCounts.set(i.key, 0));
+        impCounts.set('all', allEvents.length);
+        allEvents.forEach(ev => {
+          const k = normalizeMemoryImpact(ev.impact || ev.impact_type || ev.effect).key;
+          impCounts.set(k, (impCounts.get(k) || 0) + 1);
+        });
+        impTabsEl.innerHTML = MEMORY_IMPACTS.map(i => {
+          const isActive = selectedMemoryImpact === i.key;
+          return `<button type="button" class="tab-btn${isActive ? ' active' : ''}" role="tab" aria-selected="${isActive}" data-mem-imp="${escapeHtml(i.key)}">${escapeHtml(i.label)} <span class="tab-count">${impCounts.get(i.key) || 0}</span></button>`;
+        }).join('');
+      }
+
+      const q = memorySearchQuery.toLocaleLowerCase('tr-TR').trim();
+      const filtered = allEvents.filter(ev => {
+        if (selectedMemoryCategory !== 'all' && normalizeMemoryCategoryKey(ev.category) !== selectedMemoryCategory) {
+          return false;
+        }
+        const impKey = normalizeMemoryImpact(ev.impact || ev.impact_type || ev.effect).key;
+        if (selectedMemoryImpact !== 'all' && impKey !== selectedMemoryImpact) {
+          return false;
+        }
+        if (q) {
+          const affectedJoined = Array.isArray(ev.who_is_affected) ? ev.who_is_affected.join(' ') : String(ev.who_is_affected || '');
+          const srcInfo = resolveOfficialSourceInfo(ev);
+          const haystack = `${ev.headline || ''} ${ev.plain_summary || ''} ${ev.category || ''} ${affectedJoined} ${srcInfo.label}`.toLocaleLowerCase('tr-TR');
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (countLabelEl) {
+        countLabelEl.textContent = `${filtered.length} / ${allEvents.length} Karar`;
+      }
+
+      if (!listEl) return;
+      if (!allEvents.length) {
+        listEl.innerHTML = `
+          <div class="portal-card" style="padding:2rem 1.5rem; text-align:center; color:var(--muted);">
+            <strong style="display:block; color:var(--text); margin-bottom:0.3rem;">Karar Hafızası Verisi Henüz Yüklenmedi</strong>
+            <span><code>data/timeline.json</code> yayınlandığında ekonomi ve mevzuat kararları sade Türkçe özetleriyle burada listelenecektir.</span>
+          </div>
+        `;
+        return;
+      }
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="portal-card" style="padding:2rem 1.5rem; text-align:center; color:var(--muted);">
+            <strong style="display:block; color:var(--text); margin-bottom:0.3rem;">Seçili Filtrelere Uygun Karar Bulunamadı</strong>
+            <span>Kategori, etki filtresi veya arama metnini temizleyerek tüm kararları görüntüleyebilirsiniz.</span>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(ev => buildMemoryCardHtml(ev, false)).join('');
+    }
+
+    function updateConverterResults() {
+      const amountEl = document.getElementById('convAmount');
+      const unitEl = document.getElementById('convUnit');
+      const rateTypeEl = document.getElementById('convRateType');
+      const gridEl = document.getElementById('convResultsGrid');
+      const srcBadgeEl = document.getElementById('converterSourceBadge');
+      if (!gridEl) return;
+
+      const items = normalizeMarketItems();
+      const rateType = rateTypeEl && rateTypeEl.value === 'buying' ? 'buying' : 'selling';
+      const fromUnit = unitEl ? unitEl.value : 'TRY';
+      const rawAmount = amountEl ? toFiniteNumber(amountEl.value) : 1000;
+      const amount = (rawAmount != null && rawAmount >= 0) ? rawAmount : 0;
+
+      if (srcBadgeEl) {
+        srcBadgeEl.textContent = rateType === 'buying' ? 'Baz: TCMB Alış / Piyasa' : 'Baz: TCMB Satış / Piyasa';
+      }
+
+      const byId = new Map(items.map(i => [i.id, i]));
+      const pickTryPrice = (id) => {
+        if (id === 'TRY') return 1;
+        const it = byId.get(id);
+        if (!it) return null;
+        return rateType === 'buying'
+          ? (it.buying ?? it.selling ?? null)
+          : (it.selling ?? it.buying ?? null);
+      };
+
+      const units = [
+        { id: 'TRY', label: 'Türk Lirası (TL)', symbol: '₺' },
+        { id: 'USD', label: 'ABD Doları (USD)', symbol: '$' },
+        { id: 'EUR', label: 'Euro (EUR)', symbol: '€' },
+        { id: 'GBP', label: 'İngiliz Sterlini (GBP)', symbol: '£' },
+        { id: 'XAU_GRAM', label: 'Gram Altın (TL)', symbol: 'gr' },
+        { id: 'XAG_GRAM', label: 'Gram Gümüş (TL)', symbol: 'gr' }
+      ];
+
+      const fromPriceTry = pickTryPrice(fromUnit);
+      const amountInTry = (fromPriceTry != null && fromPriceTry > 0) ? (amount * fromPriceTry) : null;
+
+      gridEl.innerHTML = units.map(u => {
+        const targetPriceTry = pickTryPrice(u.id);
+        const converted = (amountInTry != null && targetPriceTry != null && targetPriceTry > 0)
+          ? (amountInTry / targetPriceTry)
+          : null;
+        const valText = converted != null
+          ? `${formatTrNumber(converted, 2)} ${u.symbol}`
+          : 'Kur bekleniyor';
+        const rateHint = u.id === 'TRY'
+          ? 'Baz Para Birimi (1,00 ₺)'
+          : (targetPriceTry != null ? `1 ${u.symbol === 'gr' ? 'Gram' : u.id} = ${formatTrNumber(targetPriceTry, 2)} ₺` : 'Veri yok');
+
+        return `
+          <div class="conv-result-box${u.id === fromUnit ? ' active-source' : ''}">
+            <span class="conv-result-label">${escapeHtml(u.label)}</span>
+            <span class="conv-result-val">${escapeHtml(valText)}</span>
+            <span class="conv-result-rate">${escapeHtml(rateHint)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMarketPortal() {
+      const ratesBody = document.getElementById('marketRatesTableBody');
+      const historyBody = document.getElementById('marketHistoryTableBody');
+      const tableDateBadge = document.getElementById('marketTableDateBadge');
+      const histCountBadge = document.getElementById('marketHistoryCountBadge');
+
+      const snap = (marketSnapshot && typeof marketSnapshot === 'object') ? marketSnapshot : {};
+      const dateRaw = snap.tcmb_date || snap.updated_at || snap.date || '';
+      if (tableDateBadge) {
+        const isoPart = /^\d{4}-\d{2}-\d{2}/.test(String(dateRaw)) ? String(dateRaw).slice(0, 10) : '';
+        tableDateBadge.textContent = isoPart ? formatTurkishDate(isoPart) : (dateRaw ? String(dateRaw) : '—');
+      }
+
+      const items = normalizeMarketItems();
+      if (ratesBody) {
+        ratesBody.innerHTML = items.map(item => {
+          const buyStr = item.buying != null ? `${formatTrNumber(item.buying, item.decimals)} ${item.unitSymbol}` : '—';
+          const sellStr = item.selling != null ? `${formatTrNumber(item.selling, item.decimals)} ${item.unitSymbol}` : '—';
+          const chg = formatChangeBadge(item.changePct);
+          const spark = buildSparklineSvg(item.series, item.changePct, false);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(item.code)}</strong><div style="font-size:0.75rem;color:var(--muted);">${escapeHtml(item.name)}</div></td>
+              <td>${escapeHtml(buyStr)}</td>
+              <td><strong>${escapeHtml(sellStr)}</strong></td>
+              <td><span class="mkt-chg ${escapeHtml(chg.cls)}">${escapeHtml(chg.text)}</span></td>
+              <td>${spark}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const histDesc = [...normalizeHistoryList()].reverse();
+      if (histCountBadge) {
+        histCountBadge.textContent = `${histDesc.length} Gün`;
+      }
+      if (historyBody) {
+        if (!histDesc.length) {
+          historyBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:1.25rem;">Henüz günlük kapanış arşivi verisi bulunmuyor.</td></tr>`;
+        } else {
+          historyBody.innerHTML = histDesc.map(h => `
+            <tr>
+              <td><strong>${escapeHtml(formatTurkishDate(h.date) || h.date)}</strong></td>
+              <td>${escapeHtml(h.usd != null ? `${formatTrNumber(h.usd, 2)} ₺` : '—')}</td>
+              <td>${escapeHtml(h.eur != null ? `${formatTrNumber(h.eur, 2)} ₺` : '—')}</td>
+              <td>${escapeHtml(h.gbp != null ? `${formatTrNumber(h.gbp, 2)} ₺` : '—')}</td>
+              <td>${escapeHtml(h.gram_gold != null ? `${formatTrNumber(h.gram_gold, 2)} ₺` : '—')}</td>
+              <td>${escapeHtml(h.ons_gold != null ? `$${formatTrNumber(h.ons_gold, 2)}` : '—')}</td>
+              <td>${escapeHtml(h.gram_silver != null ? `${formatTrNumber(h.gram_silver, 2)} ₺` : '—')}</td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      updateConverterResults();
+    }
+
+    function switchMainTab(tabKey, focusTab = false) {
+      const validTabs = ['memory', 'calendar', 'market'];
+      const next = validTabs.includes(tabKey) ? tabKey : 'memory';
+      activeMainTab = next;
+
+      const map = [
+        { key: 'memory', btnId: 'tabMemory', panelId: 'panelMemory' },
+        { key: 'calendar', btnId: 'tabCalendar', panelId: 'panelCalendar' },
+        { key: 'market', btnId: 'tabMarket', panelId: 'panelMarket' }
+      ];
+
+      map.forEach(item => {
+        const isTarget = item.key === next;
+        const btn = document.getElementById(item.btnId);
+        const panel = document.getElementById(item.panelId);
+        if (btn) {
+          btn.classList.toggle('active', isTarget);
+          btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+          btn.setAttribute('tabindex', isTarget ? '0' : '-1');
+          if (focusTab && isTarget) btn.focus();
+        }
+        if (panel) {
+          panel.classList.toggle('active', isTarget);
+          panel.hidden = !isTarget;
+        }
+      });
     }
 
     function initApp() {
@@ -2740,7 +4214,7 @@
         }
       } catch (e) {}
 
-      const { isEmbed, hasFilterOverride } = applyUrlParams();
+      const { isEmbed, hasFilterOverride, initialTab } = applyUrlParams();
       if (!isEmbed && !hasFilterOverride && storedActiveId !== DEFAULT_PROFILE_ID) {
         const found = profiles.find(p => p.id === storedActiveId);
         if (found) {
@@ -2945,8 +4419,100 @@
         });
       }
 
+      const mainTabsEl = document.getElementById('portalMainTabs');
+      if (mainTabsEl) {
+        mainTabsEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.portal-main-tab[data-main-tab]');
+          if (!btn) return;
+          const tKey = btn.getAttribute('data-main-tab');
+          if (tKey) switchMainTab(tKey, true);
+        });
+        mainTabsEl.addEventListener('keydown', (e) => {
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const tabs = Array.from(mainTabsEl.querySelectorAll('.portal-main-tab[data-main-tab]'));
+          if (!tabs.length) return;
+          const idx = tabs.indexOf(document.activeElement);
+          if (idx === -1) return;
+          e.preventDefault();
+          let nextIdx = idx;
+          if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = tabs.length - 1;
+          const val = tabs[nextIdx].getAttribute('data-main-tab');
+          if (val) switchMainTab(val, true);
+        });
+      }
+
+      const btnJumpToMarket = document.getElementById('btnJumpToMarket');
+      if (btnJumpToMarket) {
+        btnJumpToMarket.addEventListener('click', () => {
+          switchMainTab('market', true);
+          const panelMarket = document.getElementById('panelMarket');
+          if (panelMarket) panelMarket.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+
+      const memCatEl = document.getElementById('memoryCategoryTabs');
+      if (memCatEl) {
+        memCatEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.tab-btn[data-mem-cat]');
+          if (!btn) return;
+          const val = btn.getAttribute('data-mem-cat');
+          if (val) {
+            selectedMemoryCategory = val;
+            renderMemoryPortal();
+            const refreshed = memCatEl.querySelector(`.tab-btn[data-mem-cat="${val}"]`);
+            if (refreshed) refreshed.focus();
+          }
+        });
+        bindTablistKeyboard(memCatEl, 'data-mem-cat', (val) => {
+          selectedMemoryCategory = val;
+          renderMemoryPortal();
+        });
+      }
+
+      const memImpEl = document.getElementById('memoryImpactTabs');
+      if (memImpEl) {
+        memImpEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.tab-btn[data-mem-imp]');
+          if (!btn) return;
+          const val = btn.getAttribute('data-mem-imp');
+          if (val) {
+            selectedMemoryImpact = val;
+            renderMemoryPortal();
+            const refreshed = memImpEl.querySelector(`.tab-btn[data-mem-imp="${val}"]`);
+            if (refreshed) refreshed.focus();
+          }
+        });
+        bindTablistKeyboard(memImpEl, 'data-mem-imp', (val) => {
+          selectedMemoryImpact = val;
+          renderMemoryPortal();
+        });
+      }
+
+      const memSearchEl = document.getElementById('memorySearchInput');
+      if (memSearchEl) {
+        memSearchEl.addEventListener('input', (e) => {
+          memorySearchQuery = e.target.value || '';
+          renderMemoryPortal();
+        });
+      }
+
+      ['convAmount', 'convUnit', 'convRateType'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', updateConverterResults);
+          el.addEventListener('change', updateConverterResults);
+        }
+      });
+
+      switchMainTab(initialTab, false);
       renderSectorPills();
       render();
+      renderMarketStrip();
+      renderMemoryPortal();
+      renderMarketPortal();
       loadExternalRules();
     }
 

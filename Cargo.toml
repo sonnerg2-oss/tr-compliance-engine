@@ -20,3 +20,7 @@ path = "src/bin/watcher.rs"
 [[bin]]
 name = "seo_builder"
 path = "src/bin/seo_builder.rs"
+
+[[bin]]
+name = "market_sync"
+path = "src/bin/market_sync.rs"

@@ -1,0 +1,169 @@
+[
+  {
+    "id": "2026-ydo-27-83",
+    "date": "2026-11-25",
+    "category": "vergi",
+    "headline": "2026 Yılı Yeniden Değerleme Oranı %27,83 Oldu",
+    "plain_summary": "2027 yılında vergi, harç, MTV ve trafik cezaları temel olarak bu orana göre güncellenecek.",
+    "who_is_affected": [
+      "Şahıs Şirketi",
+      "Limited Şirket",
+      "Anonim Şirket",
+      "Tüm Vergi Mükellefleri"
+    ],
+    "impact": "maliyet_artisi",
+    "pinned": true,
+    "macro_context": {
+      "usd_try": 50.89,
+      "gram_gold_try": 5965.17,
+      "policy_rate": "TCMB Politika Faizi"
+    },
+    "official_source": "TÜRMOB / GİB",
+    "source_url": "https://www.turmob.org.tr/sirkuler"
+  },
+  {
+    "id": "2026-konaklama-vergisi-indirim-uzatma",
+    "date": "2026-11-30",
+    "category": "sektorel",
+    "headline": "İndirimli Konaklama Vergisi Uygulama Süresi Uzatıldı",
+    "plain_summary": "Turizm ve konaklama tesislerinde uygulanan indirimli konaklama vergisi düzenlemesi uzatılarak işletmelerin maliyet planlaması korundu.",
+    "who_is_affected": [
+      "Otel ve Konaklama İşletmeleri",
+      "Turizm Acenteleri",
+      "Restoran ve Hizmet İşletmeleri"
+    ],
+    "impact": "sure_uzatimi",
+    "pinned": true,
+    "macro_context": null,
+    "official_source": "Resmî Gazete / GİB",
+    "source_url": "https://www.resmigazete.gov.tr/"
+  },
+  {
+    "id": "2026-e-defter-e-belge-duzenleme",
+    "date": "2026-11-15",
+    "category": "vergi",
+    "headline": "E-Defter ve E-Fatura Geçiş Kuralları Güncellendi",
+    "plain_summary": "Bilanço esasına göre defter tutan mükelleflerin e-Defter berat yükleme süreleri ve e-Belge geçiş eşiklerine dair usuller netleştirildi.",
+    "who_is_affected": [
+      "Limited Şirket",
+      "Anonim Şirket",
+      "E-Ticaret İşletmeleri",
+      "Bilanço Usulü Şahıs Şirketleri"
+    ],
+    "impact": "bilgilendirme",
+    "pinned": true,
+    "macro_context": null,
+    "official_source": "GİB e-Belge Portalı",
+    "source_url": "https://ebelge.gib.gov.tr/"
+  },
+  {
+    "id": "2026-asgari-ucret-sgk-cerceve",
+    "date": "2026-01-01",
+    "category": "calisma_sgk",
+    "headline": "Asgari Ücret ve SGK Prim Taban/Tavanı Yürürlüğe Girdi",
+    "plain_summary": "Yeni yıl itibarıyla işverenlerin aylık muhtasar ve prim hizmet beyannamesinde esas alacağı SGK prim alt ve üst sınırları güncellendi.",
+    "who_is_affected": [
+      "Personel Çalıştıran Tüm İşverenler",
+      "Şahıs Şirketi",
+      "Limited Şirket",
+      "Anonim Şirket"
+    ],
+    "impact": "maliyet_artisi",
+    "pinned": true,
+    "macro_context": null,
+    "official_source": "SGK / Çalışma ve Sosyal Güvenlik Bakanlığı",
+    "source_url": "https://www.sgk.gov.tr/"
+  },
+  {
+    "id": "2026-gecici-vergi-donemleri",
+    "date": "2026-02-17",
+    "category": "vergi",
+    "headline": "Üç Aylık Geçici Vergi Dönemleri ve Ödeme Takvimi",
+    "plain_summary": "Ticari kazanç sahipleri ile kurumlar vergisi mükellefleri için üçer aylık dönemlerde verilen geçici vergi beyannamelerinin dönem sonu kuralları hatırlatıldı.",
+    "who_is_affected": [
+      "Şahıs Şirketi",
+      "Limited Şirket",
+      "Anonim Şirket"
+    ],
+    "impact": "bilgilendirme",
+    "pinned": false,
+    "macro_context": null,
+    "official_source": "Gelir İdaresi Başkanlığı",
+    "source_url": "https://www.gib.gov.tr/"
+  },
+  {
+    "id": "2026-sanayi-sicil-cetveli",
+    "date": "2026-04-30",
+    "category": "sektorel",
+    "headline": "Üretim İşletmeleri İçin Yıllık İşletme Cetveli Zorunluluğu",
+    "plain_summary": "Sanayi sicil belgesine sahip üretim ve imalat işletmelerinin bir önceki yıla ait faaliyet bilgilerini Nisan sonuna kadar sisteme girmesi gerekiyor.",
+    "who_is_affected": [
+      "İmalat ve Üretim Şirketleri",
+      "Sanayi Sicil Belgeli İşletmeler"
+    ],
+    "impact": "bilgilendirme",
+    "pinned": false,
+    "macro_context": null,
+    "official_source": "T.C. Sanayi ve Teknoloji Bakanlığı",
+    "source_url": "https://sanayisicil.sanayi.gov.tr/"
+  },
+  {
+    "id": "2026-tcmb-para-politikasi-takibi",
+    "date": "2026-11-20",
+    "category": "merkez_bankasi",
+    "headline": "TCMB Faiz Kararlarının Ticari Kredi ve Mevduata Etkisi",
+    "plain_summary": "Merkez Bankası Para Politikası Kurulu kararları sonrasında şirketlerin kısa vadeli işletme kredisi ve nakit yönetimi maliyetleri yakından izleniyor.",
+    "who_is_affected": [
+      "Finansman Kullanan Şirketler",
+      "Limited Şirket",
+      "Anonim Şirket",
+      "KOBİ'ler"
+    ],
+    "impact": "bilgilendirme",
+    "pinned": false,
+    "macro_context": {
+      "usd_try": 50.72,
+      "gram_gold_try": 5912.40,
+      "policy_rate": "TCMB Politika Faizi"
+    },
+    "official_source": "Türkiye Cumhuriyet Merkez Bankası",
+    "source_url": "https://www.tcmb.gov.tr/"
+  },
+  {
+    "id": "2026-kdv-beyanname-ve-odeme-duzeni",
+    "date": "2026-10-28",
+    "category": "vergi",
+    "headline": "Aylık KDV Beyannamesi ve Ödeme Sürelerinde Tatil Kaydırması",
+    "plain_summary": "Ayın 28'ine denk gelen KDV beyanname ve ödeme son günü hafta sonu veya resmî tatile rastladığında takip eden ilk iş gününe otomatik ertelenir.",
+    "who_is_affected": [
+      "KDV Mükellefi Tüm Şirketler",
+      "Mali Müşavirler"
+    ],
+    "impact": "bilgilendirme",
+    "pinned": false,
+    "macro_context": null,
+    "official_source": "GİB Dijital Vergi Dairesi",
+    "source_url": "https://dijital.gib.gov.tr/"
+  },
+  {
+    "id": "2026-doviz-altin-yil-sonu-degerleme",
+    "date": "2026-12-03",
+    "category": "piyasa_makro",
+    "headline": "Yıl Sonu Döviz ve Kıymetli Maden Değerleme Hazırlığı",
+    "plain_summary": "Aralık kapanışında şirket bilançolarındaki yabancı para kasa, banka ve dövizli alacak/borç hesapları TCMB efektif ve döviz kurlarıyla değerlenecek.",
+    "who_is_affected": [
+      "İhracat ve İthalat Yapan Şirketler",
+      "Dövizli Bilanço Tutan İşletmeler",
+      "Mali Müşavirler"
+    ],
+    "impact": "bilgilendirme",
+    "pinned": false,
+    "macro_context": {
+      "usd_try": 50.89,
+      "gram_gold_try": 5965.17,
+      "policy_rate": "TCMB Döviz Kurları"
+    },
+    "official_source": "TCMB / GİB Değerleme Esasları",
+    "source_url": "https://www.tcmb.gov.tr/"
+  }
+]

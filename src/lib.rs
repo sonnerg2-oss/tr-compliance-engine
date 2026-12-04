@@ -11,6 +11,71 @@ pub struct SectorInfo {
     pub icon: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct MacroContext {
+    pub usd_try: Option<f64>,
+    pub gram_gold_try: Option<f64>,
+    pub policy_rate: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TimelineEvent {
+    pub id: String,
+    pub date: String,
+    pub category: String,
+    pub headline: String,
+    pub plain_summary: String,
+    pub who_is_affected: Vec<String>,
+    pub impact: String,
+    #[serde(default)]
+    pub pinned: bool,
+    #[serde(default)]
+    pub macro_context: Option<MacroContext>,
+    pub official_source: String,
+    pub source_url: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MarketQuote {
+    pub code: String,
+    pub name: String,
+    pub unit: String,
+    pub buy: Option<f64>,
+    pub sell: f64,
+    pub change_pct: Option<f64>,
+    pub source: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MacroIndicator {
+    pub id: String,
+    pub label: String,
+    pub value: String,
+    pub plain_note: String,
+    pub updated_at: String,
+    pub source: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MarketSnapshot {
+    pub updated_at: String,
+    pub tcmb_date: String,
+    pub currencies: Vec<MarketQuote>,
+    pub commodities: Vec<MarketQuote>,
+    pub macro_indicators: Vec<MacroIndicator>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MarketHistoryPoint {
+    pub date: String,
+    pub usd_try: f64,
+    pub eur_try: f64,
+    pub gbp_try: f64,
+    pub xau_usd: f64,
+    pub gram_gold_try: f64,
+    pub gram_silver_try: f64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct DeadlineOverride {
     pub rule_id: String,
@@ -579,6 +644,109 @@ mod tests {
                     fb
                 );
             }
+        }
+    }
+
+    #[test]
+    fn test_timeline_and_market_json_integrity() {
+        let timeline_raw = fs::read_to_string("data/timeline.json").unwrap();
+        let events: Vec<TimelineEvent> = serde_json::from_str(&timeline_raw).unwrap();
+        assert!(!events.is_empty(), "timeline.json bos olmamali");
+
+        let valid_categories = [
+            "vergi",
+            "merkez_bankasi",
+            "calisma_sgk",
+            "piyasa_makro",
+            "sektorel",
+        ];
+        let valid_impacts = [
+            "maliyet_artisi",
+            "kolaylik_tesvik",
+            "sure_uzatimi",
+            "bilgilendirme",
+        ];
+
+        let mut event_ids = HashSet::new();
+        for ev in &events {
+            assert!(
+                !ev.id.is_empty()
+                    && ev
+                        .id
+                        .bytes()
+                        .all(|b| matches!(b, b'a'..=b'z' | b'0'..=b'9' | b'-')),
+                "Gecersiz timeline id formati: {}",
+                ev.id
+            );
+            assert!(
+                event_ids.insert(ev.id.clone()),
+                "Tekrarlanan timeline id: {}",
+                ev.id
+            );
+            assert!(
+                NaiveDate::parse_from_str(&ev.date, "%Y-%m-%d").is_ok(),
+                "Gecersiz timeline tarihi: {}",
+                ev.date
+            );
+            assert!(
+                valid_categories.contains(&ev.category.as_str()),
+                "Gecersiz timeline kategorisi: {}",
+                ev.category
+            );
+            assert!(
+                valid_impacts.contains(&ev.impact.as_str()),
+                "Gecersiz timeline impact degeri: {}",
+                ev.impact
+            );
+            assert!(
+                !ev.headline.trim().is_empty()
+                    && !ev.plain_summary.trim().is_empty()
+                    && !ev.official_source.trim().is_empty()
+                    && !ev.who_is_affected.is_empty(),
+                "Eksik timeline metin alani: {}",
+                ev.id
+            );
+            assert!(
+                is_safe_https_url(&ev.source_url),
+                "Guvenli olmayan timeline URL: {}",
+                ev.source_url
+            );
+        }
+
+        let snapshot_raw = fs::read_to_string("data/market_snapshot.json").unwrap();
+        let snapshot: MarketSnapshot = serde_json::from_str(&snapshot_raw).unwrap();
+        assert!(!snapshot.updated_at.trim().is_empty());
+        assert!(!snapshot.tcmb_date.trim().is_empty());
+        assert!(snapshot.currencies.len() >= 3);
+        assert!(snapshot.commodities.len() >= 4);
+        assert!(snapshot.macro_indicators.len() >= 4);
+
+        for quote in snapshot.currencies.iter().chain(snapshot.commodities.iter()) {
+            assert!(quote.sell > 0.0, "Pozitif sell bekleniyor: {}", quote.code);
+            if let Some(buy) = quote.buy {
+                assert!(buy > 0.0, "Pozitif buy bekleniyor: {}", quote.code);
+            }
+        }
+
+        let history_raw = fs::read_to_string("data/market_history.json").unwrap();
+        let history: Vec<MarketHistoryPoint> = serde_json::from_str(&history_raw).unwrap();
+        assert!(!history.is_empty(), "market_history.json bos olmamali");
+        for pt in &history {
+            assert!(
+                NaiveDate::parse_from_str(&pt.date, "%Y-%m-%d").is_ok(),
+                "Gecersiz gecmis tarihi: {}",
+                pt.date
+            );
+            assert!(
+                pt.usd_try > 0.0
+                    && pt.eur_try > 0.0
+                    && pt.gbp_try > 0.0
+                    && pt.xau_usd > 0.0
+                    && pt.gram_gold_try > 0.0
+                    && pt.gram_silver_try > 0.0,
+                "Pozitif piyasa gecmis degeri bekleniyor: {}",
+                pt.date
+            );
         }
     }
 }
