@@ -1,0 +1,384 @@
+{
+  "generated_at": "2026-12-06T07:05:18.102290690+00:00",
+  "total_signals": 10,
+  "official_action_required": true,
+  "signals": [
+    {
+      "source_id": "gib-vergi-takvimi",
+      "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+      "tier": "official",
+      "can_modify_deadlines": true,
+      "category": "regulatory_change",
+      "matched_keyword": "vergi usul kanunu genel tebliği",
+      "snippet": "397 sıra numaralı Vergi Usul Kanunu Genel Tebliği Değişiklik Tebliğ Taslağı",
+      "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+    },
+    {
+      "source_id": "gib-vergi-takvimi",
+      "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+      "tier": "official",
+      "can_modify_deadlines": true,
+      "category": "regulatory_change",
+      "matched_keyword": "vergi usul kanunu genel tebliği",
+      "snippet": "415 sıra numaralı Vergi Usul Kanunu Genel Tebliği’ndeki değişikliklere yönelik hazırlanan tebliğ taslağı",
+      "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+    },
+    {
+      "source_id": "gib-vergi-takvimi",
+      "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+      "tier": "official",
+      "can_modify_deadlines": true,
+      "category": "regulatory_change",
+      "matched_keyword": "vergi usul kanunu genel tebliği",
+      "snippet": "421 sıra numaralı Vergi Usul Kanunu Genel Tebliği Değişiklik Tebliğ Taslağı",
+      "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+    },
+    {
+      "source_id": "gib-vergi-takvimi",
+      "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+      "tier": "official",
+      "can_modify_deadlines": true,
+      "category": "regulatory_change",
+      "matched_keyword": "vergi usul kanunu genel tebliği",
+      "snippet": "433 sıra numaralı Vergi Usul Kanunu Genel Tebliği Değişiklik Tebliğ Taslağı",
+      "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+    },
+    {
+      "source_id": "gib-vergi-takvimi",
+      "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+      "tier": "official",
+      "can_modify_deadlines": true,
+      "category": "regulatory_change",
+      "matched_keyword": "vergi usul kanunu genel tebliği",
+      "snippet": "461 Sıra No'lu Vergi Usul Kanunu Genel Tebliği",
+      "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+    },
+    {
+      "source_id": "gib-vergi-takvimi",
+      "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+      "tier": "official",
+      "can_modify_deadlines": true,
+      "category": "regulatory_change",
+      "matched_keyword": "vergi usul kanunu genel tebliği",
+      "snippet": "462 Sıra No’lu Vergi Usul Kanunu Genel Tebliği",
+      "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+    },
+    {
+      "source_id": "gib-vergi-takvimi",
+      "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+      "tier": "official",
+      "can_modify_deadlines": true,
+      "category": "regulatory_change",
+      "matched_keyword": "vergi usul kanunu genel tebliği",
+      "snippet": "463 Sıra No’lu Vergi Usul Kanunu Genel Tebliği",
+      "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+    },
+    {
+      "source_id": "ismmmo-mevzuat",
+      "source_name": "İSMMMO Mevzuat",
+      "tier": "semi_official",
+      "can_modify_deadlines": false,
+      "category": "regulatory_change",
+      "matched_keyword": "turizm payı",
+      "snippet": "Turizm Payı Uygulama Rehberi",
+      "source_url": "https://www.ismmmo.org.tr/Mevzuat"
+    },
+    {
+      "source_id": "turmob-sirkuler",
+      "source_name": "TÜRMOB Mevzuat Sirküleri",
+      "tier": "semi_official",
+      "can_modify_deadlines": false,
+      "category": "regulatory_change",
+      "matched_keyword": "konaklama vergisi",
+      "snippet": "Vergi / 30.11.2026/132 İndirimli Konaklama Vergisi Oranı Uygulama Süresi Uzatıldı",
+      "source_url": "https://www.turmob.org.tr/sirkuler"
+    },
+    {
+      "source_id": "turmob-sirkuler",
+      "source_name": "TÜRMOB Mevzuat Sirküleri",
+      "tier": "semi_official",
+      "can_modify_deadlines": false,
+      "category": "regulatory_change",
+      "matched_keyword": "yeniden değerleme oranı",
+      "snippet": "Vergi / 25.11.2026/126 2026 Yılı Yeniden Değerleme Oranı %27,83 Olarak Belirlendi",
+      "source_url": "https://www.turmob.org.tr/sirkuler"
+    }
+  ],
+  "audit_results": [
+    {
+      "source_id": "aa-ekonomi",
+      "source_name": "Anadolu Ajansı Ekonomi RSS",
+      "source_url": "https://www.aa.com.tr/tr/rss/default?cat=ekonomi",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 60,
+      "sample_headlines": [
+        "ABD Savunma Bakanı Hegseth, Kongre'yi 1,5 trilyon dolarlık savunma bütçesini onaylamaya çağırdı",
+        "ABD Savunma Bakanı Pete Hegseth, Kongre'ye Başkan Donald Trump'ın 1,5 trilyon dolarlık savunma bütçesi talebini onaylaması için çağrıda bulundu.",
+        "TİGEM 375 reforme küçükbaş satacak"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "bloomberght-rss",
+      "source_name": "Bloomberg HT RSS",
+      "source_url": "https://www.bloomberght.com/rss",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 98,
+      "sample_headlines": [
+        "Resmi Gazete'de bugün (06.12.2026)",
+        "Resmi Gazete'de yayımlanan yönetmelikler, tebliğler ve kararlar...",
+        "Anthropic ve OpenAI internet şifrelemesinde zayıflıklar saptadı"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "csgb-kvkk",
+      "source_name": "ÇSGB (İSG-KATİP) & KVKK (VERBİS)",
+      "source_url": "https://www.csgb.gov.tr/duyurular/",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 314,
+      "sample_headlines": [
+        "Çalışma Hayatı İletişim Merkezi",
+        "Sıkça Sorulan Sorular",
+        "Bakan Biyografi Bakanımıza Ulaşın Mesajlar"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "ekonomim-rss",
+      "source_name": "Ekonomim RSS",
+      "source_url": "https://www.ekonomim.com/rss",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 39,
+      "sample_headlines": [
+        "2075’te dünyanın en büyük ekonomileri olacaklar; Listede Türkiye de var…",
+        "Goldman Sachs Projections’a göre 2075 yılında dünyanın en büyük ekonomileri haline gelmesi beklenen tam 30 ülke sıralandı. Çin zirveye otururken Nijerya, Endonezya ve Mısır dikkati çekti.",
+        "Rabia Naz Vatan kimdir? 8 yıl sonra Bakan Gürlek’ten önemli açıklama! Rabia Naz Vatan olayı nedir?"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "gib-vergi-takvimi",
+      "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+      "source_url": "https://ebelge.gib.gov.tr/duyurular.html",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 105,
+      "sample_headlines": [
+        "e-Fatura Hakkında Mevzuat ve Teknik Mimari Yararlanma Yöntemleri Özel Entegrasyon Entegrasyon e-Fatura Portalı Kayıtlı Kullanıcılar Listesi Özel Entegratörler Listesi e-Fatura Saklama Hizmeti Verme İzni Alan Kurumların Listesi",
+        "Mevzuat ve Teknik Mimari",
+        "Yararlanma Yöntemleri Özel Entegrasyon Entegrasyon e-Fatura Portalı"
+      ],
+      "signals": [
+        {
+          "source_id": "gib-vergi-takvimi",
+          "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+          "tier": "official",
+          "can_modify_deadlines": true,
+          "category": "regulatory_change",
+          "matched_keyword": "vergi usul kanunu genel tebliği",
+          "snippet": "397 sıra numaralı Vergi Usul Kanunu Genel Tebliği Değişiklik Tebliğ Taslağı",
+          "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+        },
+        {
+          "source_id": "gib-vergi-takvimi",
+          "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+          "tier": "official",
+          "can_modify_deadlines": true,
+          "category": "regulatory_change",
+          "matched_keyword": "vergi usul kanunu genel tebliği",
+          "snippet": "415 sıra numaralı Vergi Usul Kanunu Genel Tebliği’ndeki değişikliklere yönelik hazırlanan tebliğ taslağı",
+          "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+        },
+        {
+          "source_id": "gib-vergi-takvimi",
+          "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+          "tier": "official",
+          "can_modify_deadlines": true,
+          "category": "regulatory_change",
+          "matched_keyword": "vergi usul kanunu genel tebliği",
+          "snippet": "421 sıra numaralı Vergi Usul Kanunu Genel Tebliği Değişiklik Tebliğ Taslağı",
+          "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+        },
+        {
+          "source_id": "gib-vergi-takvimi",
+          "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+          "tier": "official",
+          "can_modify_deadlines": true,
+          "category": "regulatory_change",
+          "matched_keyword": "vergi usul kanunu genel tebliği",
+          "snippet": "433 sıra numaralı Vergi Usul Kanunu Genel Tebliği Değişiklik Tebliğ Taslağı",
+          "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+        },
+        {
+          "source_id": "gib-vergi-takvimi",
+          "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+          "tier": "official",
+          "can_modify_deadlines": true,
+          "category": "regulatory_change",
+          "matched_keyword": "vergi usul kanunu genel tebliği",
+          "snippet": "461 Sıra No'lu Vergi Usul Kanunu Genel Tebliği",
+          "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+        },
+        {
+          "source_id": "gib-vergi-takvimi",
+          "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+          "tier": "official",
+          "can_modify_deadlines": true,
+          "category": "regulatory_change",
+          "matched_keyword": "vergi usul kanunu genel tebliği",
+          "snippet": "462 Sıra No’lu Vergi Usul Kanunu Genel Tebliği",
+          "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+        },
+        {
+          "source_id": "gib-vergi-takvimi",
+          "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+          "tier": "official",
+          "can_modify_deadlines": true,
+          "category": "regulatory_change",
+          "matched_keyword": "vergi usul kanunu genel tebliği",
+          "snippet": "463 Sıra No’lu Vergi Usul Kanunu Genel Tebliği",
+          "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+        }
+      ]
+    },
+    {
+      "source_id": "icu-calendar-engine",
+      "source_name": "Unicode CLDR 99 Yıllık Takvim Motoru",
+      "source_url": "crate://icu_calendar/1.5",
+      "status": "Dahili Algoritma (ICU)",
+      "total_lines_read": 0,
+      "sample_headlines": [
+        "Dahili 99 yıllık takvim motoru aktif"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "ismmmo-mevzuat",
+      "source_name": "İSMMMO Mevzuat",
+      "source_url": "https://www.ismmmo.org.tr/Mevzuat",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 135,
+      "sample_headlines": [
+        "İnternet Şubesi",
+        "İSMMMO Üyesiyim",
+        "İSMMMO Stajyeriyim"
+      ],
+      "signals": [
+        {
+          "source_id": "ismmmo-mevzuat",
+          "source_name": "İSMMMO Mevzuat",
+          "tier": "semi_official",
+          "can_modify_deadlines": false,
+          "category": "regulatory_change",
+          "matched_keyword": "turizm payı",
+          "snippet": "Turizm Payı Uygulama Rehberi",
+          "source_url": "https://www.ismmmo.org.tr/Mevzuat"
+        }
+      ]
+    },
+    {
+      "source_id": "resmi-gazete",
+      "source_name": "T.C. Resmî Gazete",
+      "source_url": "https://www.resmigazete.gov.tr",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 12,
+      "sample_headlines": [
+        "T.C. CUMHURBAŞKANLIĞI RESMÎ GAZETE",
+        "–– Dışişleri Bakanlığı Stratejik Araştırmalar Merkezi Başkanlığı Çalışma Usul ve Esasları Hakkında Yönetmelik",
+        "–– Osmaniye Korkut Ata Üniversitesi Lisansüstü Eğitim ve Öğretim Yönetmeliği"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "sanayi-bakanligi",
+      "source_name": "Sanayi ve Teknoloji Bakanlığı",
+      "source_url": "https://sanayisicil.sanayi.gov.tr",
+      "status": "Erişim Başarısız (timeout)",
+      "total_lines_read": 0,
+      "sample_headlines": [],
+      "signals": []
+    },
+    {
+      "source_id": "sgk-duyurular",
+      "source_name": "SGK Resmi Duyurular",
+      "source_url": "https://www.sgk.gov.tr/Duyuru",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 40,
+      "sample_headlines": [
+        "Sosyal Güvenlik Kurumu",
+        "İl Müdürlükleri",
+        "Yönetim Kurulumuz"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "ticaret-bakanligi",
+      "source_name": "Ticaret Bakanlığı (Duyurular & MERSİS)",
+      "source_url": "https://ticaret.gov.tr/duyurular",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 123,
+      "sample_headlines": [
+        "Teşkilat Merkez Teşkilat Bölge Müdürlükleri",
+        "Merkez Teşkilat",
+        "Bölge Müdürlükleri"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "tobb-odalar",
+      "source_name": "TOBB Duyurular",
+      "source_url": "https://www.tobb.org.tr/Sayfalar/Arsiv.php?lst=DuyurularListesi",
+      "status": "Erişim Başarısız (birincil: connect/TLS error, yedek: connect/TLS error)",
+      "total_lines_read": 0,
+      "sample_headlines": [],
+      "signals": []
+    },
+    {
+      "source_id": "trthaber-rss",
+      "source_name": "TRT Haber Ekonomi RSS",
+      "source_url": "https://www.trthaber.com/ekonomi_articles.rss",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 117,
+      "sample_headlines": [
+        "Bakan Şimşek: 2027'nin başında birçok alanda reformu Meclise sunacağız",
+        "Avrupa'nın en yoğun 10 havalimanından 3'ü Türkiye'de",
+        "Türkiye'nin otoyol ağı 4 bin kilometreyi aşacak"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "turmob-sirkuler",
+      "source_name": "TÜRMOB Mevzuat Sirküleri",
+      "source_url": "https://www.turmob.org.tr/sirkuler",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 53,
+      "sample_headlines": [
+        "TÜRMOB Hakkında",
+        "Denetleme Kurulu",
+        "Disiplin Kurulu"
+      ],
+      "signals": [
+        {
+          "source_id": "turmob-sirkuler",
+          "source_name": "TÜRMOB Mevzuat Sirküleri",
+          "tier": "semi_official",
+          "can_modify_deadlines": false,
+          "category": "regulatory_change",
+          "matched_keyword": "konaklama vergisi",
+          "snippet": "Vergi / 30.11.2026/132 İndirimli Konaklama Vergisi Oranı Uygulama Süresi Uzatıldı",
+          "source_url": "https://www.turmob.org.tr/sirkuler"
+        },
+        {
+          "source_id": "turmob-sirkuler",
+          "source_name": "TÜRMOB Mevzuat Sirküleri",
+          "tier": "semi_official",
+          "can_modify_deadlines": false,
+          "category": "regulatory_change",
+          "matched_keyword": "yeniden değerleme oranı",
+          "snippet": "Vergi / 25.11.2026/126 2026 Yılı Yeniden Değerleme Oranı %27,83 Olarak Belirlendi",
+          "source_url": "https://www.turmob.org.tr/sirkuler"
+        }
+      ]
+    }
+  ]
+}
