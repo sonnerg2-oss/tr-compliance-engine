@@ -6,3 +6,5 @@ Türkiye'deki işletmeler (Şahıs, Ltd., A.Ş.) için 14 resmi ve yarı resmi k
 1. Bu klasörü GitHub'da `tr-compliance-engine` adıyla yeni bir depoya (Public) yükleyin.
 2. GitHub deposunda **Settings -> Pages -> Build and deployment -> Source** ayarını **GitHub Actions** olarak seçin.
 3. İlk push işlemiyle birlikte `quality-guard` testleri çalışacak ve siteniz otomatik olarak yayına alınacaktır.
+
+mevzuattakvimi.sodonetwork.com
