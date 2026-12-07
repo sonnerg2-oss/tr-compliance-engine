@@ -3,7 +3,7 @@ name: Otonom Kur-Unut Ekosistemi (Tarama, Dogrulama, SEO ve Yayin)
 on:
   schedule:
     - cron: '0 0,12 * * *'
-    - cron: '0 6,9,15,18 * * 1-5'
+    - cron: '0 6,9,13,15,18 * * 1-5'
   push:
     branches: [ main ]
   workflow_dispatch:
