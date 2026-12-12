@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T22:37:37.228357764+00:00",
+  "updated_at": "2026-12-12T05:43:28.521351041+00:00",
   "tcmb_date": "11.12.2026",
   "currencies": [
     {
@@ -8,7 +8,7 @@
       "unit": "TL",
       "buy": 51.0188,
       "sell": 51.1107,
-      "change_pct": 0.03,
+      "change_pct": 0.0,
       "source": "TCMB"
     },
     {
@@ -17,7 +17,7 @@
       "unit": "TL",
       "buy": 55.1968,
       "sell": 55.2962,
-      "change_pct": -0.41,
+      "change_pct": 0.0,
       "source": "TCMB"
     },
     {
@@ -26,7 +26,7 @@
       "unit": "TL",
       "buy": 65.9611,
       "sell": 66.305,
-      "change_pct": -0.57,
+      "change_pct": 0.0,
       "source": "TCMB"
     }
   ],
@@ -37,7 +37,7 @@
       "unit": "USD/Ons",
       "buy": null,
       "sell": 3731.42,
-      "change_pct": 1.19,
+      "change_pct": 0.0,
       "source": "Gold-API"
     },
     {
@@ -46,7 +46,7 @@
       "unit": "USD/Ons",
       "buy": null,
       "sell": 43.85,
-      "change_pct": 0.9,
+      "change_pct": -0.01,
       "source": "Gold-API"
     },
     {
@@ -55,7 +55,7 @@
       "unit": "TL",
       "buy": null,
       "sell": 6131.65,
-      "change_pct": 1.22,
+      "change_pct": 0.0,
       "source": "Gold-API + TCMB"
     },
     {
@@ -64,7 +64,7 @@
       "unit": "TL",
       "buy": null,
       "sell": 72.06,
-      "change_pct": 0.94,
+      "change_pct": 0.0,
       "source": "Gold-API + TCMB"
     }
   ],
