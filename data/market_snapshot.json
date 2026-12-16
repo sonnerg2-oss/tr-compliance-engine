@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T16:28:11.287012137+00:00",
+  "updated_at": "2026-12-16T20:58:34.422408215+00:00",
   "tcmb_date": "16.12.2026",
   "currencies": [
     {
@@ -36,8 +36,8 @@
       "name": "Ons Altın",
       "unit": "USD/Ons",
       "buy": null,
-      "sell": 3616.84,
-      "change_pct": -2.37,
+      "sell": 3655.85,
+      "change_pct": -1.32,
       "source": "Gold-API"
     },
     {
@@ -45,8 +45,8 @@
       "name": "Ons Gümüş",
       "unit": "USD/Ons",
       "buy": null,
-      "sell": 41.63,
-      "change_pct": -2.82,
+      "sell": 42.36,
+      "change_pct": -1.12,
       "source": "Gold-API"
     },
     {
@@ -54,8 +54,8 @@
       "name": "Gram Altın",
       "unit": "TL",
       "buy": null,
-      "sell": 5963.11,
-      "change_pct": -2.28,
+      "sell": 6027.42,
+      "change_pct": -1.22,
       "source": "Gold-API + TCMB"
     },
     {
@@ -63,8 +63,8 @@
       "name": "Gram Gümüş",
       "unit": "TL",
       "buy": null,
-      "sell": 68.64,
-      "change_pct": -2.72,
+      "sell": 69.84,
+      "change_pct": -1.02,
       "source": "Gold-API + TCMB"
     }
   ],
