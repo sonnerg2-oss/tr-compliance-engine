@@ -1,0 +1,240 @@
+{
+  "generated_at": "2026-12-19T16:54:20.056781978+00:00",
+  "total_signals": 3,
+  "official_action_required": false,
+  "signals": [
+    {
+      "source_id": "ismmmo-mevzuat",
+      "source_name": "İSMMMO Mevzuat",
+      "tier": "semi_official",
+      "can_modify_deadlines": false,
+      "category": "regulatory_change",
+      "matched_keyword": "turizm payı",
+      "snippet": "Turizm Payı Uygulama Rehberi",
+      "source_url": "https://www.ismmmo.org.tr/Mevzuat"
+    },
+    {
+      "source_id": "trthaber-rss",
+      "source_name": "TRT Haber Ekonomi RSS",
+      "tier": "early_warning",
+      "can_modify_deadlines": false,
+      "category": "regulatory_change",
+      "matched_keyword": "yeniden değerleme oranı",
+      "snippet": "Nükleer, radyoaktif atık ve radyasyon tesislerinde mevzuata aykırı fiiller dolayısıyla 2027'de uygulanacak idari para cezaları, yeniden değerleme oranı olarak belirlenen yüzde 27,83 oranında artırıldı.",
+      "source_url": "https://www.trthaber.com/ekonomi_articles.rss"
+    },
+    {
+      "source_id": "turmob-sirkuler",
+      "source_name": "TÜRMOB Mevzuat Sirküleri",
+      "tier": "semi_official",
+      "can_modify_deadlines": false,
+      "category": "regulatory_change",
+      "matched_keyword": "konaklama vergisi",
+      "snippet": "Vergi / 30.11.2026/132 İndirimli Konaklama Vergisi Oranı Uygulama Süresi Uzatıldı",
+      "source_url": "https://www.turmob.org.tr/sirkuler"
+    }
+  ],
+  "audit_results": [
+    {
+      "source_id": "aa-ekonomi",
+      "source_name": "Anadolu Ajansı Ekonomi RSS",
+      "source_url": "https://www.aa.com.tr/tr/rss/default?cat=ekonomi",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 60,
+      "sample_headlines": [
+        "Enerji verimliliği desteklerinde 2027 yılı üst limitleri belli oldu",
+        "Gelecek yıl için enerji verimliliğinde uygulanacak destek bedeli üst limiti, Verimlilik Artırıcı Proje Destek Programında 34 milyon 632 bin 551 liraya, Enerji ve Karbon Azaltım Destek Programı'nda 23 milyon 88 bin 366 liraya çıktı.",
+        "Tarım ve Orman Bakanı Yumaklı: (Lisanslı depolardaki ürün eksikliği) Şüpheliler tutuklanmıştır"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "bloomberght-rss",
+      "source_name": "Bloomberg HT RSS",
+      "source_url": "https://www.bloomberght.com/rss",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 98,
+      "sample_headlines": [
+        "Irak ABD'li petrol şirketlerine yeni sözleşmeler sunuyor",
+        "Irak, ABD'li petrol şirketlerini geniş ham petrol sahalarına yeniden çekmek amacıyla kârlı yeni sözleşmeler teklif ederken, liderler bu hamlenin gelirleri artıracağını ve Hürmüz Boğazı'nı baypas edecek boru hatlarının finansmanına yardımcı olacağını savunuyor.",
+        "Enerji tesislerine yeni saldırılar"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "csgb-kvkk",
+      "source_name": "ÇSGB (İSG-KATİP) & KVKK (VERBİS)",
+      "source_url": "https://www.kvkk.gov.tr/Icerik/4182/Duyurular",
+      "status": "Erişim Başarısız (birincil: timeout, yedek: connect/TLS error)",
+      "total_lines_read": 0,
+      "sample_headlines": [],
+      "signals": []
+    },
+    {
+      "source_id": "ekonomim-rss",
+      "source_name": "Ekonomim RSS",
+      "source_url": "https://www.ekonomim.com/rss",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 40,
+      "sample_headlines": [
+        "Zelenskiy: Japonya Ukrayna'ya 3,5 milyar dolar ek mali destek verecek",
+        "Ukrayna Devlet Başkanı Volodimir Zelenskiy, Japonya'nın, Dünya Bankası mekanizmaları aracılığıyla ülkesine 3,5 milyar dolarlık ek mali destek sağlama kararı aldığını bildirdi.",
+        "Satürn'ün uydusu Titan'da yaşamın temel yapı taşı keşfedildi"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "gib-vergi-takvimi",
+      "source_name": "GİB Vergi Takvimi & e-Belge Duyurular",
+      "source_url": "https://www.edefter.gov.tr/duyurular.html",
+      "status": "Erişim Başarısız (birincil: timeout, yedek: timeout)",
+      "total_lines_read": 0,
+      "sample_headlines": [],
+      "signals": []
+    },
+    {
+      "source_id": "icu-calendar-engine",
+      "source_name": "Unicode CLDR 99 Yıllık Takvim Motoru",
+      "source_url": "crate://icu_calendar/1.5",
+      "status": "Dahili Algoritma (ICU)",
+      "total_lines_read": 0,
+      "sample_headlines": [
+        "Dahili 99 yıllık takvim motoru aktif"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "ismmmo-mevzuat",
+      "source_name": "İSMMMO Mevzuat",
+      "source_url": "https://www.ismmmo.org.tr/Mevzuat",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 133,
+      "sample_headlines": [
+        "İnternet Şubesi",
+        "İSMMMO Üyesiyim",
+        "İSMMMO Stajyeriyim"
+      ],
+      "signals": [
+        {
+          "source_id": "ismmmo-mevzuat",
+          "source_name": "İSMMMO Mevzuat",
+          "tier": "semi_official",
+          "can_modify_deadlines": false,
+          "category": "regulatory_change",
+          "matched_keyword": "turizm payı",
+          "snippet": "Turizm Payı Uygulama Rehberi",
+          "source_url": "https://www.ismmmo.org.tr/Mevzuat"
+        }
+      ]
+    },
+    {
+      "source_id": "resmi-gazete",
+      "source_name": "T.C. Resmî Gazete",
+      "source_url": "https://www.resmigazete.gov.tr",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 18,
+      "sample_headlines": [
+        "T.C. CUMHURBAŞKANLIĞI RESMÎ GAZETE",
+        "–– Aile ve Sosyal Hizmetler Bakanlığı Disiplin Amirleri Yönetmeliğinde Değişiklik Yapılmasına Dair Yönetmelik",
+        "–– Yapı Müteahhitlerinin Sınıflandırılması ve Kayıtlarının Tutulması Hakkında Yönetmelikte Değişiklik Yapılmasına Dair Yönetmelik"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "sanayi-bakanligi",
+      "source_name": "Sanayi ve Teknoloji Bakanlığı",
+      "source_url": "https://sanayisicil.sanayi.gov.tr",
+      "status": "Erişim Başarısız (timeout)",
+      "total_lines_read": 0,
+      "sample_headlines": [],
+      "signals": []
+    },
+    {
+      "source_id": "sgk-duyurular",
+      "source_name": "SGK Resmi Duyurular",
+      "source_url": "https://www.sgk.gov.tr/Duyuru",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 40,
+      "sample_headlines": [
+        "Sosyal Güvenlik Kurumu",
+        "İl Müdürlükleri",
+        "Yönetim Kurulumuz"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "ticaret-bakanligi",
+      "source_name": "Ticaret Bakanlığı (Duyurular & MERSİS)",
+      "source_url": "https://ticaret.gov.tr/duyurular",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 123,
+      "sample_headlines": [
+        "Teşkilat Merkez Teşkilat Bölge Müdürlükleri",
+        "Merkez Teşkilat",
+        "Bölge Müdürlükleri"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "tobb-odalar",
+      "source_name": "TOBB Duyurular",
+      "source_url": "https://www.tobb.org.tr/Sayfalar/AnaSayfa.php",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 206,
+      "sample_headlines": [
+        "Türkiye Odalar ve Borsalar Birliği",
+        "TOBB HAKKINDA Yönetim Kurulu Konseyler, Komisyonlar ve Kurullar Genel Sekreter Kuruluşu, Görevleri ve Organları İştirakler Eski Başkanlar TOBB İstanbul Hizmet Binası Özetle TOBB TOBB Marşı Logolar TOBB Web aydınlatma metni Bilgi Güvenliği Politikası Kalite Politikası Afet/Sosyal Yardımları",
+        "Konseyler, Komisyonlar ve Kurullar"
+      ],
+      "signals": []
+    },
+    {
+      "source_id": "trthaber-rss",
+      "source_name": "TRT Haber Ekonomi RSS",
+      "source_url": "https://www.trthaber.com/ekonomi_articles.rss",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 115,
+      "sample_headlines": [
+        "Enerji verimliliği desteklerinde 2027 yılı üst limitleri belli oldu",
+        "Türkiye'nin çevre koruma harcamaları 5 yılda 9 katına çıktı",
+        "Türkiye'de çevre koruma harcamaları, 2021-2025 döneminde 9 katına çıkarak 66,4 milyardan 603,9 milyar liraya çıktı. Geçen yıl en yüksek harcama, 338 milyar lirayla atık yönetiminde gerçekleşti"
+      ],
+      "signals": [
+        {
+          "source_id": "trthaber-rss",
+          "source_name": "TRT Haber Ekonomi RSS",
+          "tier": "early_warning",
+          "can_modify_deadlines": false,
+          "category": "regulatory_change",
+          "matched_keyword": "yeniden değerleme oranı",
+          "snippet": "Nükleer, radyoaktif atık ve radyasyon tesislerinde mevzuata aykırı fiiller dolayısıyla 2027'de uygulanacak idari para cezaları, yeniden değerleme oranı olarak belirlenen yüzde 27,83 oranında artırıldı.",
+          "source_url": "https://www.trthaber.com/ekonomi_articles.rss"
+        }
+      ]
+    },
+    {
+      "source_id": "turmob-sirkuler",
+      "source_name": "TÜRMOB Mevzuat Sirküleri",
+      "source_url": "https://www.turmob.org.tr/sirkuler",
+      "status": "Başarılı (200 OK)",
+      "total_lines_read": 53,
+      "sample_headlines": [
+        "TÜRMOB Hakkında",
+        "Denetleme Kurulu",
+        "Disiplin Kurulu"
+      ],
+      "signals": [
+        {
+          "source_id": "turmob-sirkuler",
+          "source_name": "TÜRMOB Mevzuat Sirküleri",
+          "tier": "semi_official",
+          "can_modify_deadlines": false,
+          "category": "regulatory_change",
+          "matched_keyword": "konaklama vergisi",
+          "snippet": "Vergi / 30.11.2026/132 İndirimli Konaklama Vergisi Oranı Uygulama Süresi Uzatıldı",
+          "source_url": "https://www.turmob.org.tr/sirkuler"
+        }
+      ]
+    }
+  ]
+}
