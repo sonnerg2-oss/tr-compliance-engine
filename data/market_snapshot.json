@@ -1,33 +1,33 @@
 {
-  "updated_at": "2026-12-20T04:40:06.223467633+00:00",
-  "tcmb_date": "2026-12-18",
+  "updated_at": "2026-12-20T17:08:29.754010579+00:00",
+  "tcmb_date": "18.12.2026",
   "currencies": [
     {
       "code": "USD",
       "name": "Amerikan Doları",
       "unit": "TL",
-      "buy": null,
-      "sell": 51.417,
-      "change_pct": 0.18,
-      "source": "Frankfurter (ECB Yedek)"
+      "buy": 51.2318,
+      "sell": 51.3241,
+      "change_pct": 0.0,
+      "source": "TCMB"
     },
     {
       "code": "EUR",
       "name": "Euro",
       "unit": "TL",
-      "buy": null,
-      "sell": 55.0368,
-      "change_pct": 0.01,
-      "source": "Frankfurter (ECB Yedek)"
+      "buy": 54.9333,
+      "sell": 55.0322,
+      "change_pct": 0.0,
+      "source": "TCMB"
     },
     {
       "code": "GBP",
       "name": "İngiliz Sterlini",
       "unit": "TL",
-      "buy": null,
-      "sell": 65.7961,
-      "change_pct": 0.03,
-      "source": "Frankfurter (ECB Yedek)"
+      "buy": 65.437,
+      "sell": 65.7781,
+      "change_pct": 0.0,
+      "source": "TCMB"
     }
   ],
   "commodities": [
@@ -54,18 +54,18 @@
       "name": "Gram Altın",
       "unit": "TL",
       "buy": null,
-      "sell": 6046.61,
-      "change_pct": 0.18,
-      "source": "Gold-API + Frankfurter (ECB Yedek)"
+      "sell": 6035.68,
+      "change_pct": 0.0,
+      "source": "Gold-API + TCMB"
     },
     {
       "code": "GRAM_GUMUS",
       "name": "Gram Gümüş",
       "unit": "TL",
       "buy": null,
-      "sell": 70.93,
-      "change_pct": 0.17,
-      "source": "Gold-API + Frankfurter (ECB Yedek)"
+      "sell": 70.81,
+      "change_pct": 0.0,
+      "source": "Gold-API + TCMB"
     }
   ],
   "macro_indicators": [
