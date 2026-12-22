@@ -1,5 +1,50 @@
 [
   {
+    "id": "auto-2026-12-22-gib-vergi-takvimi-1",
+    "date": "2026-12-22",
+    "category": "vergi",
+    "headline": "397 sıra numaralı Vergi Usul Kanunu Genel Tebliği Değişiklik Tebliğ Taslağı",
+    "plain_summary": "GİB Vergi Takvimi & e-Belge Duyurular resmi duyurusunda 'vergi usul kanunu genel tebliği' başlığıyla otonom olarak tespit edilen güncelleme.",
+    "who_is_affected": [
+      "Tüm İşletmeler"
+    ],
+    "impact": "bilgilendirme",
+    "pinned": false,
+    "macro_context": null,
+    "official_source": "GİB Vergi Takvimi & e-Belge Duyurular",
+    "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+  },
+  {
+    "id": "auto-2026-12-22-gib-vergi-takvimi-2",
+    "date": "2026-12-22",
+    "category": "vergi",
+    "headline": "415 sıra numaralı Vergi Usul Kanunu Genel Tebliği’ndeki değişikliklere yönelik hazırlanan tebliğ taslağı",
+    "plain_summary": "GİB Vergi Takvimi & e-Belge Duyurular resmi duyurusunda 'vergi usul kanunu genel tebliği' başlığıyla otonom olarak tespit edilen güncelleme.",
+    "who_is_affected": [
+      "Tüm İşletmeler"
+    ],
+    "impact": "bilgilendirme",
+    "pinned": false,
+    "macro_context": null,
+    "official_source": "GİB Vergi Takvimi & e-Belge Duyurular",
+    "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+  },
+  {
+    "id": "auto-2026-12-22-gib-vergi-takvimi-3",
+    "date": "2026-12-22",
+    "category": "vergi",
+    "headline": "421 sıra numaralı Vergi Usul Kanunu Genel Tebliği Değişiklik Tebliğ Taslağı",
+    "plain_summary": "GİB Vergi Takvimi & e-Belge Duyurular resmi duyurusunda 'vergi usul kanunu genel tebliği' başlığıyla otonom olarak tespit edilen güncelleme.",
+    "who_is_affected": [
+      "Tüm İşletmeler"
+    ],
+    "impact": "bilgilendirme",
+    "pinned": false,
+    "macro_context": null,
+    "official_source": "GİB Vergi Takvimi & e-Belge Duyurular",
+    "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+  },
+  {
     "id": "2026-ydo-27-83",
     "date": "2026-11-25",
     "category": "vergi",
@@ -123,7 +168,7 @@
     "pinned": false,
     "macro_context": {
       "usd_try": 50.72,
-      "gram_gold_try": 5912.40,
+      "gram_gold_try": 5912.4,
       "policy_rate": "TCMB Politika Faizi"
     },
     "official_source": "Türkiye Cumhuriyet Merkez Bankası",
