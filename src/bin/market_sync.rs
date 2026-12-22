@@ -15,6 +15,8 @@ const GOLD_API_XAG_URL: &str = "https://api.gold-api.com/price/XAG";
 const SNAPSHOT_PATH: &str = "data/market_snapshot.json";
 const HISTORY_PATH: &str = "data/market_history.json";
 const MAX_HISTORY_DAYS: usize = 365;
+const MAX_DAILY_DRIFT_PCT: f64 = 25.0;
+const HTTP_RETRY_ATTEMPTS: u32 = 2;
 
 #[derive(Debug, Clone, PartialEq)]
 struct TcmbCurrencyRate {
@@ -66,6 +68,46 @@ fn compute_change_pct(new_val: f64, prev_val: Option<f64>) -> Option<f64> {
         return None;
     }
     Some(round2(((new_val - prev) / prev) * 100.0))
+}
+
+fn is_anomalous_change(new_val: f64, prev_val: Option<f64>) -> bool {
+    if !new_val.is_finite() || new_val <= 0.0 {
+        return true;
+    }
+    if let Some(prev) = prev_val {
+        if prev.is_finite() && prev > 0.0 {
+            let drift_pct = ((new_val - prev).abs() / prev) * 100.0;
+            return drift_pct > MAX_DAILY_DRIFT_PCT;
+        }
+    }
+    false
+}
+
+async fn get_with_retry(client: &Client, url: &str, label: &str) -> Option<reqwest::Response> {
+    for attempt in 1..=HTTP_RETRY_ATTEMPTS {
+        match client.get(url).send().await {
+            Ok(r) if r.status().is_success() => return Some(r),
+            Ok(r) => {
+                eprintln!(
+                    "[UYARI] {} HTTP {} (deneme {}/{})",
+                    label,
+                    r.status().as_u16(),
+                    attempt,
+                    HTTP_RETRY_ATTEMPTS
+                );
+            }
+            Err(e) => {
+                eprintln!(
+                    "[UYARI] {} bağlantı hatası (deneme {}/{}): {}",
+                    label, attempt, HTTP_RETRY_ATTEMPTS, e
+                );
+            }
+        }
+        if attempt < HTTP_RETRY_ATTEMPTS {
+            tokio::time::sleep(Duration::from_millis(600 * attempt as u64)).await;
+        }
+    }
+    None
 }
 
 fn extract_xml_attr(tag_header: &str, attr_name: &str) -> Option<String> {
@@ -231,17 +273,7 @@ fn parse_tcmb_xml(xml: &str) -> Option<TcmbParsedData> {
 }
 
 async fn fetch_tcmb(client: &Client) -> Option<TcmbParsedData> {
-    let resp = match client.get(TCMB_TODAY_URL).send().await {
-        Ok(r) if r.status().is_success() => r,
-        Ok(r) => {
-            eprintln!("[UYARI] TCMB HTTP {}", r.status().as_u16());
-            return None;
-        }
-        Err(e) => {
-            eprintln!("[UYARI] TCMB bağlantı hatası: {}", e);
-            return None;
-        }
-    };
+    let resp = get_with_retry(client, TCMB_TODAY_URL, "TCMB").await?;
 
     let Ok(xml) = resp.text().await else {
         eprintln!("[UYARI] TCMB yanıtı okunamadı");
@@ -256,17 +288,7 @@ async fn fetch_tcmb(client: &Client) -> Option<TcmbParsedData> {
 }
 
 async fn fetch_frankfurter(client: &Client) -> Option<(String, HashMap<String, f64>)> {
-    let resp = match client.get(FRANKFURTER_URL).send().await {
-        Ok(r) if r.status().is_success() => r,
-        Ok(r) => {
-            eprintln!("[UYARI] Frankfurter HTTP {}", r.status().as_u16());
-            return None;
-        }
-        Err(e) => {
-            eprintln!("[UYARI] Frankfurter bağlantı hatası: {}", e);
-            return None;
-        }
-    };
+    let resp = get_with_retry(client, FRANKFURTER_URL, "Frankfurter").await?;
 
     let Ok(body) = resp.text().await else {
         eprintln!("[UYARI] Frankfurter yanıtı okunamadı");
@@ -311,17 +333,7 @@ async fn fetch_frankfurter(client: &Client) -> Option<(String, HashMap<String, f
 }
 
 async fn fetch_metal_price(client: &Client, url: &str, symbol: &str) -> Option<f64> {
-    let resp = match client.get(url).send().await {
-        Ok(r) if r.status().is_success() => r,
-        Ok(r) => {
-            eprintln!("[UYARI] {} HTTP {}", symbol, r.status().as_u16());
-            return None;
-        }
-        Err(e) => {
-            eprintln!("[UYARI] {} bağlantı hatası: {}", symbol, e);
-            return None;
-        }
-    };
+    let resp = get_with_retry(client, url, symbol).await?;
 
     let Ok(body) = resp.text().await else {
         eprintln!("[UYARI] {} yanıtı okunamadı", symbol);
@@ -344,21 +356,34 @@ fn resolve_currency(
     frankfurter: Option<&HashMap<String, f64>>,
     prev: &HashMap<String, ExistingQuote>,
 ) -> Option<ResolvedRate> {
+    let prev_sell = prev.get(code).map(|old| old.sell);
     if let Some(rate) = tcmb.and_then(|t| t.rates.get(code)) {
-        return Some(ResolvedRate {
-            buy: rate.buy,
-            sell: rate.sell,
-            source: "TCMB".to_string(),
-            fallback_change_pct: None,
-        });
+        if !is_anomalous_change(rate.sell, prev_sell) {
+            return Some(ResolvedRate {
+                buy: rate.buy,
+                sell: rate.sell,
+                source: "TCMB".to_string(),
+                fallback_change_pct: None,
+            });
+        }
+        eprintln!(
+            "[ANOMALİ KALKANI] {} için TCMB değeri ({}) önceki değere ({:?}) göre >%{} sapma gösterdi; reddedildi.",
+            code, rate.sell, prev_sell, MAX_DAILY_DRIFT_PCT
+        );
     }
     if let Some(sell) = frankfurter.and_then(|f| f.get(code)).copied() {
-        return Some(ResolvedRate {
-            buy: None,
-            sell,
-            source: "Frankfurter (ECB Yedek)".to_string(),
-            fallback_change_pct: None,
-        });
+        if !is_anomalous_change(sell, prev_sell) {
+            return Some(ResolvedRate {
+                buy: None,
+                sell,
+                source: "Frankfurter (ECB Yedek)".to_string(),
+                fallback_change_pct: None,
+            });
+        }
+        eprintln!(
+            "[ANOMALİ KALKANI] {} için Frankfurter değeri ({}) reddedildi.",
+            code, sell
+        );
     }
     prev.get(code).map(|old| ResolvedRate {
         buy: old.buy,
@@ -481,39 +506,63 @@ async fn main() {
         .filter(|p| p.date.as_str() < today_str.as_str())
         .max_by(|a, b| a.date.cmp(&b.date));
 
-    let xau_resolved = match xau_live {
+    let prev_xau_sell = prev_commodities
+        .get("XAU_USD")
+        .or_else(|| prev_commodities.get("XAU"))
+        .map(|q| q.sell);
+    let xau_resolved = match xau_live.filter(|&p| !is_anomalous_change(p, prev_xau_sell)) {
         Some(price) => Some((round2(price), "Gold-API".to_string(), None)),
-        None => prev_commodities
-            .get("XAU_USD")
-            .or_else(|| prev_commodities.get("XAU"))
-            .map(|old| (old.sell, old.source.clone(), old.change_pct))
-            .or_else(|| {
-                history
-                    .last()
-                    .filter(|h| h.xau_usd > 0.0)
-                    .map(|h| (h.xau_usd, "Tarihsel Yedek".to_string(), None))
-            }),
+        None => {
+            if let Some(bad) = xau_live {
+                eprintln!(
+                    "[ANOMALİ KALKANI] XAU_USD canlı değeri ({}) reddedildi; son sağlıklı değer korunuyor.",
+                    bad
+                );
+            }
+            prev_commodities
+                .get("XAU_USD")
+                .or_else(|| prev_commodities.get("XAU"))
+                .map(|old| (old.sell, old.source.clone(), old.change_pct))
+                .or_else(|| {
+                    history
+                        .last()
+                        .filter(|h| h.xau_usd > 0.0)
+                        .map(|h| (h.xau_usd, "Tarihsel Yedek".to_string(), None))
+                })
+        }
     };
 
-    let xag_resolved = match xag_live {
+    let prev_xag_sell = prev_commodities
+        .get("XAG_USD")
+        .or_else(|| prev_commodities.get("XAG"))
+        .map(|q| q.sell);
+    let xag_resolved = match xag_live.filter(|&p| !is_anomalous_change(p, prev_xag_sell)) {
         Some(price) => Some((round2(price), "Gold-API".to_string(), None)),
-        None => prev_commodities
-            .get("XAG_USD")
-            .or_else(|| prev_commodities.get("XAG"))
-            .map(|old| (old.sell, old.source.clone(), old.change_pct))
-            .or_else(|| {
-                history.last().and_then(|h| {
-                    if h.gram_silver_try > 0.0 && h.usd_try > 0.0 {
-                        Some((
-                            round2((h.gram_silver_try / h.usd_try) * TROY_OUNCE_GRAMS),
-                            "Tarihsel Yedek".to_string(),
-                            None,
-                        ))
-                    } else {
-                        None
-                    }
+        None => {
+            if let Some(bad) = xag_live {
+                eprintln!(
+                    "[ANOMALİ KALKANI] XAG_USD canlı değeri ({}) reddedildi; son sağlıklı değer korunuyor.",
+                    bad
+                );
+            }
+            prev_commodities
+                .get("XAG_USD")
+                .or_else(|| prev_commodities.get("XAG"))
+                .map(|old| (old.sell, old.source.clone(), old.change_pct))
+                .or_else(|| {
+                    history.last().and_then(|h| {
+                        if h.gram_silver_try > 0.0 && h.usd_try > 0.0 {
+                            Some((
+                                round2((h.gram_silver_try / h.usd_try) * TROY_OUNCE_GRAMS),
+                                "Tarihsel Yedek".to_string(),
+                                None,
+                            ))
+                        } else {
+                            None
+                        }
+                    })
                 })
-            }),
+        }
     };
 
     let mut currencies = Vec::new();
@@ -642,12 +691,19 @@ async fn main() {
         std::process::exit(1);
     }
 
+    let mut macro_indicators = preserved_macro_indicators;
+    for ind in &mut macro_indicators {
+        if ind.id == "takvim-kapsam" {
+            ind.updated_at = today_str.clone();
+        }
+    }
+
     let snapshot = MarketSnapshot {
         updated_at,
         tcmb_date,
         currencies,
         commodities,
-        macro_indicators: preserved_macro_indicators,
+        macro_indicators,
     };
 
     let snapshot_json = serde_json::to_string_pretty(&snapshot).expect("Snapshot JSON hatası");
@@ -773,5 +829,15 @@ mod tests {
         assert_eq!(compute_change_pct(98.75, Some(100.0)), Some(-1.25));
         assert_eq!(compute_change_pct(100.0, Some(0.0)), None);
         assert_eq!(compute_change_pct(100.0, None), None);
+    }
+
+    #[test]
+    fn test_anomaly_shield_rejects_extreme_drift() {
+        assert!(!is_anomalous_change(52.0, Some(50.0))); // %4 normal
+        assert!(is_anomalous_change(75.0, Some(50.0)));  // %50 anomali
+        assert!(is_anomalous_change(20.0, Some(50.0)));  // -%60 anomali
+        assert!(is_anomalous_change(0.0, Some(50.0)));
+        assert!(is_anomalous_change(-1.0, None));
+        assert!(!is_anomalous_change(50.0, None));
     }
 }

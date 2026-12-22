@@ -1,4 +1,4 @@
-use chrono::Utc;
+use chrono::{Datelike, Duration as ChronoDuration, NaiveDate, Utc};
 use reqwest::{
     header::{HeaderMap, HeaderValue, ACCEPT_LANGUAGE},
     Client,
@@ -11,6 +11,15 @@ use std::{
     io::Write,
     time::Duration,
 };
+use tr_compliance_engine::{
+    days_in_month, is_safe_https_url, ComplianceRule, DeadlineOverride, OverridesConfig,
+    TimelineEvent,
+};
+
+const MAX_NEW_TIMELINE_PER_RUN: usize = 3;
+const MAX_TIMELINE_EVENTS: usize = 100;
+const OVERRIDE_WINDOW_DAYS: i64 = 60;
+const WATCHER_RETRY_ATTEMPTS: u32 = 2;
 
 #[derive(Debug, Deserialize)]
 struct SourcesConfig {
@@ -60,6 +69,303 @@ struct AlertReport {
     official_action_required: bool,
     signals: Vec<DetectedSignal>,
     audit_results: Vec<SourceAuditResult>,
+}
+
+#[derive(Debug, Serialize)]
+struct SystemHealthReport {
+    generated_at: String,
+    status: String,
+    total_sources: usize,
+    healthy_sources: usize,
+    failed_sources: usize,
+    failed_source_ids: Vec<String>,
+    signals_detected: usize,
+    timeline_added: usize,
+    overrides_added: usize,
+}
+
+async fn fetch_url_with_retry(client: &Client, url: &str) -> Result<reqwest::Response, String> {
+    let mut last_err = String::new();
+    for attempt in 1..=WATCHER_RETRY_ATTEMPTS {
+        match client.get(url).send().await {
+            Ok(resp) if resp.status().is_success() => return Ok(resp),
+            Ok(resp) => {
+                last_err = format!("HTTP {}", resp.status().as_u16());
+            }
+            Err(err) => {
+                last_err = describe_reqwest_error(&err);
+            }
+        }
+        if attempt < WATCHER_RETRY_ATTEMPTS {
+            tokio::time::sleep(Duration::from_millis(600 * attempt as u64)).await;
+        }
+    }
+    Err(last_err)
+}
+
+fn sanitize_slug_part(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let mut prev_dash = false;
+    for ch in raw.bytes() {
+        let lower = ch.to_ascii_lowercase();
+        if lower.is_ascii_lowercase() || lower.is_ascii_digit() {
+            out.push(lower as char);
+            prev_dash = false;
+        } else if !prev_dash && !out.is_empty() {
+            out.push('-');
+            prev_dash = true;
+        }
+    }
+    out.trim_matches('-').to_string()
+}
+
+fn extract_tr_dates(text: &str) -> Vec<NaiveDate> {
+    let bytes = text.as_bytes();
+    let mut dates = Vec::new();
+    if bytes.len() < 10 {
+        return dates;
+    }
+    for i in 0..=bytes.len() - 10 {
+        let slice = &bytes[i..i + 10];
+        if slice[2] == b'.'
+            && slice[5] == b'.'
+            && slice[0].is_ascii_digit()
+            && slice[1].is_ascii_digit()
+            && slice[3].is_ascii_digit()
+            && slice[4].is_ascii_digit()
+            && slice[6].is_ascii_digit()
+            && slice[7].is_ascii_digit()
+            && slice[8].is_ascii_digit()
+            && slice[9].is_ascii_digit()
+        {
+            let prev_digit = i > 0 && bytes[i - 1].is_ascii_digit();
+            let next_digit = i + 10 < bytes.len() && bytes[i + 10].is_ascii_digit();
+            if prev_digit || next_digit {
+                continue;
+            }
+            if let Ok(s) = std::str::from_utf8(slice) {
+                if let Ok(d) = NaiveDate::parse_from_str(s, "%d.%m.%Y") {
+                    if !dates.contains(&d) {
+                        dates.push(d);
+                    }
+                }
+            }
+        }
+    }
+    dates
+}
+
+fn infer_rule_id_from_snippet(lower_snippet: &str) -> Option<&'static str> {
+    if lower_snippet.contains("muhtasar") || lower_snippet.contains("mphb") {
+        Some("muhtasar-prim-hizmet")
+    } else if lower_snippet.contains("geçici vergi") {
+        Some("gecici-vergi-beyannamesi")
+    } else if lower_snippet.contains("kurumlar vergisi") {
+        Some("kurumlar-vergisi")
+    } else if lower_snippet.contains("yıllık gelir vergisi") {
+        Some("yillik-gelir-vergisi")
+    } else if lower_snippet.contains("2 no.lu kdv") || lower_snippet.contains("kdv-2") || lower_snippet.contains("kdv 2") {
+        Some("hizmet-kdv2-yurtdisi-yazilim")
+    } else if lower_snippet.contains("kdv") || lower_snippet.contains("katma değer vergisi") {
+        Some("kdv-1-beyannamesi")
+    } else if lower_snippet.contains("sgk prim") || lower_snippet.contains("sigorta prim") {
+        Some("sgk-prim-odemesi")
+    } else if lower_snippet.contains("e-defter") || lower_snippet.contains("berat") {
+        if lower_snippet.contains("gelir vergisi") || lower_snippet.contains("şahıs") {
+            Some("e-defter-berat-gelir")
+        } else {
+            Some("danismanlik-e-defter-berat")
+        }
+    } else {
+        None
+    }
+}
+
+fn resolve_extended_rule_period(
+    rule: &ComplianceRule,
+    today: NaiveDate,
+    target_date: NaiveDate,
+) -> Option<(i32, u32)> {
+    let mut best: Option<(NaiveDate, i32, u32)> = None;
+    for year in (today.year() - 1)..=target_date.year() {
+        for &month in &rule.target_months {
+            let Some(last_day) = days_in_month(year, month) else {
+                continue;
+            };
+            let day = rule.deadline_day.min(last_day);
+            let Some(orig_due) = NaiveDate::from_ymd_opt(year, month, day) else {
+                continue;
+            };
+            let extension_days = (target_date - orig_due).num_days();
+            if extension_days > 0 && extension_days <= 45 {
+                let replace = match best {
+                    None => true,
+                    Some((prev_orig, _, _)) => orig_due > prev_orig,
+                };
+                if replace {
+                    best = Some((orig_due, year, month));
+                }
+            }
+        }
+    }
+    best.map(|(_, y, m)| (y, m))
+}
+
+fn sync_official_timeline(
+    existing: &mut Vec<TimelineEvent>,
+    signals: &[DetectedSignal],
+    today_str: &str,
+) -> usize {
+    let mut existing_ids: HashSet<String> = existing.iter().map(|e| e.id.clone()).collect();
+    let mut existing_headlines: HashSet<String> = existing
+        .iter()
+        .map(|e| to_tr_lowercase(e.headline.trim()))
+        .collect();
+
+    let mut candidates: Vec<&DetectedSignal> = signals
+        .iter()
+        .filter(|s| {
+            s.tier == "official"
+                && s.can_modify_deadlines
+                && is_safe_https_url(&s.source_url)
+                && !s.snippet.trim().is_empty()
+        })
+        .collect();
+    candidates.sort_by(|a, b| (&a.source_id, &a.snippet).cmp(&(&b.source_id, &b.snippet)));
+
+    let mut added_events = Vec::new();
+    for s in candidates {
+        if added_events.len() >= MAX_NEW_TIMELINE_PER_RUN {
+            break;
+        }
+        let norm_headline = to_tr_lowercase(s.snippet.trim());
+        if existing_headlines.contains(&norm_headline) {
+            continue;
+        }
+
+        let src_slug = sanitize_slug_part(&s.source_id);
+        let base_id = format!("auto-{}-{}", today_str, src_slug);
+        let mut seq = 1usize;
+        let mut candidate_id = format!("{}-{}", base_id, seq);
+        while existing_ids.contains(&candidate_id) {
+            seq += 1;
+            candidate_id = format!("{}-{}", base_id, seq);
+        }
+
+        let mapped_category = match s.source_id.as_str() {
+            "sgk-duyurular" | "csgb-kvkk" => "calisma_sgk",
+            "sanayi-bakanligi" | "ticaret-bakanligi" => "sektorel",
+            _ => "vergi",
+        };
+        let mapped_impact = match s.category.as_str() {
+            "deadline_extension" | "administrative_holiday" => "sure_uzatimi",
+            _ => "bilgilendirme",
+        };
+
+        let event = TimelineEvent {
+            id: candidate_id.clone(),
+            date: today_str.to_string(),
+            category: mapped_category.to_string(),
+            headline: s.snippet.trim().to_string(),
+            plain_summary: format!(
+                "{} resmi duyurusunda '{}' başlığıyla otonom olarak tespit edilen güncelleme.",
+                s.source_name, s.matched_keyword
+            ),
+            who_is_affected: vec!["Tüm İşletmeler".to_string()],
+            impact: mapped_impact.to_string(),
+            pinned: false,
+            macro_context: None,
+            official_source: s.source_name.clone(),
+            source_url: s.source_url.clone(),
+        };
+
+        existing_ids.insert(candidate_id);
+        existing_headlines.insert(norm_headline);
+        added_events.push(event);
+    }
+
+    let added_count = added_events.len();
+    if added_count > 0 {
+        added_events.extend(existing.drain(..));
+        let mut kept = Vec::with_capacity(added_events.len().min(MAX_TIMELINE_EVENTS));
+        for ev in added_events {
+            if kept.len() < MAX_TIMELINE_EVENTS || ev.pinned {
+                kept.push(ev);
+            }
+        }
+        *existing = kept;
+    }
+    added_count
+}
+
+fn sync_official_overrides(
+    cfg: &mut OverridesConfig,
+    rules: &[ComplianceRule],
+    signals: &[DetectedSignal],
+    today: NaiveDate,
+) -> usize {
+    let max_date = today + ChronoDuration::days(OVERRIDE_WINDOW_DAYS);
+    let mut added = 0usize;
+    let mut holiday_added = false;
+
+    for s in signals {
+        if s.tier != "official" || !s.can_modify_deadlines {
+            continue;
+        }
+        let dates = extract_tr_dates(&s.snippet);
+        if dates.is_empty() {
+            continue;
+        }
+        let lower = to_tr_lowercase(&s.snippet);
+
+        if s.category == "deadline_extension" {
+            let Some(rule_id) = infer_rule_id_from_snippet(&lower) else {
+                continue;
+            };
+            let Some(rule) = rules.iter().find(|r| r.id == rule_id) else {
+                continue;
+            };
+            if let Some(&target_date) = dates.iter().find(|&&d| d > today && d <= max_date) {
+                let Some((year, month)) = resolve_extended_rule_period(rule, today, target_date) else {
+                    continue;
+                };
+                let exists = cfg.deadline_overrides.iter().any(|ov| {
+                    ov.rule_id == rule_id && ov.year == year && ov.month == month
+                });
+                if !exists {
+                    cfg.deadline_overrides.push(DeadlineOverride {
+                        rule_id: rule_id.to_string(),
+                        year,
+                        month,
+                        new_due_date: target_date.format("%Y-%m-%d").to_string(),
+                        reason: Some(format!("Otonom resmi tespit ({})", s.source_name)),
+                    });
+                    added += 1;
+                }
+            }
+        } else if s.category == "administrative_holiday"
+            && s.source_id == "resmi-gazete"
+            && (lower.contains("idari izin") || lower.contains("idari tatil"))
+        {
+            for &d in &dates {
+                if d > today && d <= max_date {
+                    let iso = d.format("%Y-%m-%d").to_string();
+                    if !cfg.administrative_holidays.contains(&iso) {
+                        cfg.administrative_holidays.push(iso);
+                        added += 1;
+                        holiday_added = true;
+                    }
+                }
+            }
+        }
+    }
+
+    if holiday_added {
+        cfg.administrative_holidays.sort();
+        cfg.administrative_holidays.dedup();
+    }
+
+    added
 }
 
 fn extract_tag_blocks(input: &str, tag_name: &str) -> Vec<String> {
@@ -314,14 +620,10 @@ async fn scan_source(
 
     let mut target_url = source.url.clone();
     let mut err_detail = String::new();
-    let response = match client.get(&target_url).send().await {
-        Ok(resp) if resp.status().is_success() => Some(resp),
-        Ok(resp) => {
-            err_detail = format!("HTTP {}", resp.status().as_u16());
-            None
-        }
+    let response = match fetch_url_with_retry(client, &target_url).await {
+        Ok(resp) => Some(resp),
         Err(err) => {
-            err_detail = describe_reqwest_error(&err);
+            err_detail = err;
             None
         }
     };
@@ -331,14 +633,10 @@ async fn scan_source(
     } else if let Some(ref fb) = source.fallback_url {
         let primary_err = err_detail.clone();
         target_url = fb.clone();
-        match client.get(fb).send().await {
-            Ok(resp) if resp.status().is_success() => Some(resp),
-            Ok(resp) => {
-                err_detail = format!("birincil: {}, yedek: HTTP {}", primary_err, resp.status().as_u16());
-                None
-            }
+        match fetch_url_with_retry(client, fb).await {
+            Ok(resp) => Some(resp),
             Err(err) => {
-                err_detail = format!("birincil: {}, yedek: {}", primary_err, describe_reqwest_error(&err));
+                err_detail = format!("birincil: {}, yedek: {}", primary_err, err);
                 None
             }
         }
@@ -587,14 +885,87 @@ async fn main() {
             .cmp(&(&b.source_id, &b.category, &b.matched_keyword, &b.snippet))
     });
 
+    let now_utc = Utc::now();
+    let today = now_utc.date_naive();
+    let today_str = today.format("%Y-%m-%d").to_string();
+
     let official_action_required = all_signals.iter().any(|s| s.can_modify_deadlines);
     let report = AlertReport {
-        generated_at: Utc::now().to_rfc3339(),
+        generated_at: now_utc.to_rfc3339(),
         total_signals: all_signals.len(),
         official_action_required,
         signals: all_signals,
         audit_results,
     };
+
+    // Otonom timeline.json guncellemesi (yalnizca resmi kaynaklar, dedup + max 3/calisma)
+    let mut timeline_added = 0usize;
+    if let Ok(raw_tl) = fs::read_to_string("data/timeline.json") {
+        if let Ok(mut timeline) = serde_json::from_str::<Vec<TimelineEvent>>(&raw_tl) {
+            timeline_added = sync_official_timeline(&mut timeline, &report.signals, &today_str);
+            if timeline_added > 0 {
+                fs::write(
+                    "data/timeline.json",
+                    serde_json::to_string_pretty(&timeline).unwrap(),
+                )
+                .expect("data/timeline.json yazilamadi");
+            }
+        }
+    }
+
+    // Otonom overrides.json guncellemesi (kati tarih + resmi kaynak + kural donemi dogrulamasi)
+    let mut overrides_added = 0usize;
+    let rules_list: Vec<ComplianceRule> = fs::read_to_string("data/rules.json")
+        .ok()
+        .and_then(|raw| serde_json::from_str::<Vec<ComplianceRule>>(&raw).ok())
+        .unwrap_or_default();
+    if let Ok(raw_ov) = fs::read_to_string("data/overrides.json") {
+        if let Ok(mut ov_cfg) = serde_json::from_str::<OverridesConfig>(&raw_ov) {
+            overrides_added =
+                sync_official_overrides(&mut ov_cfg, &rules_list, &report.signals, today);
+            if overrides_added > 0 {
+                fs::write(
+                    "data/overrides.json",
+                    serde_json::to_string_pretty(&ov_cfg).unwrap(),
+                )
+                .expect("data/overrides.json yazilamadi");
+            }
+        }
+    }
+
+    // Canli sistem saglik telemetrisi (data/system_health.json)
+    let failed_source_ids: Vec<String> = report
+        .audit_results
+        .iter()
+        .filter(|a| a.status.starts_with("Erişim Başarısız") || a.status == "İçerik Okunamadı")
+        .map(|a| a.source_id.clone())
+        .collect();
+    let total_sources = report.audit_results.len();
+    let failed_sources = failed_source_ids.len();
+    let healthy_sources = total_sources.saturating_sub(failed_sources);
+    let health_status = if failed_sources == 0 {
+        "healthy"
+    } else if failed_sources <= 3 {
+        "degraded"
+    } else {
+        "critical"
+    };
+    let health_report = SystemHealthReport {
+        generated_at: report.generated_at.clone(),
+        status: health_status.to_string(),
+        total_sources,
+        healthy_sources,
+        failed_sources,
+        failed_source_ids,
+        signals_detected: report.total_signals,
+        timeline_added,
+        overrides_added,
+    };
+    fs::write(
+        "data/system_health.json",
+        serde_json::to_string_pretty(&health_report).unwrap(),
+    )
+    .expect("data/system_health.json yazilamadi");
 
     fs::write("data/audit_log.json", serde_json::to_string_pretty(&report).unwrap()).unwrap();
     fs::write("PR_REPORT.md", build_markdown_report(&report)).unwrap();
@@ -616,13 +987,15 @@ async fn main() {
                 report.official_action_required
             )
             .expect("GITHUB_OUTPUT yazılamadı");
+            writeln!(file, "timeline_added={}", timeline_added).expect("GITHUB_OUTPUT yazılamadı");
+            writeln!(file, "overrides_added={}", overrides_added).expect("GITHUB_OUTPUT yazılamadı");
+            writeln!(file, "health_status={}", health_status).expect("GITHUB_OUTPUT yazılamadı");
         }
     }
 
     println!(
-        "\nTarama ve Denetim Tamamlandı: {} kaynak kontrol edildi, {} sinyal bulundu.",
-        report.audit_results.len(),
-        report.total_signals
+        "\nTarama ve Denetim Tamamlandı: {} kaynak kontrol edildi ({} sağlıklı, {} hatalı), {} sinyal, +{} timeline, +{} override.",
+        total_sources, healthy_sources, failed_sources, report.total_signals, timeline_added, overrides_added
     );
 }
 
@@ -712,5 +1085,129 @@ mod tests {
 
         let lines = extract_clean_lines(html, false);
         assert_eq!(lines, vec!["Resmi Gazete yeni vergi tebliği yayımlandı".to_string()]);
+    }
+
+    #[test]
+    fn test_extract_tr_dates_and_autonomous_overrides_guardrail() {
+        use tr_compliance_engine::{CompanyType, RuleFilter};
+
+        let today = NaiveDate::from_ymd_opt(2026, 12, 22).unwrap();
+        let mut cfg = OverridesConfig::default();
+        let rules = vec![
+            ComplianceRule {
+                id: "kdv-1-beyannamesi".into(),
+                title: "KDV 1".into(),
+                institution: "GİB".into(),
+                portal_url: "https://dijital.gib.gov.tr".into(),
+                legal_basis: None,
+                description: None,
+                penalty_risk: None,
+                frequency: "monthly".into(),
+                target_months: (1..=12).collect(),
+                deadline_day: 28,
+                shift_on_holiday: true,
+                filters: RuleFilter {
+                    company_types: vec![CompanyType::Ltd],
+                    sectors: None,
+                    min_employees: None,
+                    requires_vehicle: None,
+                },
+            },
+            ComplianceRule {
+                id: "gecici-vergi-beyannamesi".into(),
+                title: "Geçici Vergi".into(),
+                institution: "GİB".into(),
+                portal_url: "https://dijital.gib.gov.tr".into(),
+                legal_basis: None,
+                description: None,
+                penalty_risk: None,
+                frequency: "quarterly".into(),
+                target_months: vec![2, 5, 8, 11],
+                deadline_day: 17,
+                shift_on_holiday: true,
+                filters: RuleFilter {
+                    company_types: vec![CompanyType::Ltd],
+                    sectors: None,
+                    min_employees: None,
+                    requires_vehicle: None,
+                },
+            },
+        ];
+        let signals = vec![
+            DetectedSignal {
+                source_id: "gib-vergi-takvimi".into(),
+                source_name: "GİB".into(),
+                tier: "official".into(),
+                can_modify_deadlines: true,
+                category: "deadline_extension".into(),
+                matched_keyword: "süresi uzatılmıştır".into(),
+                snippet: "KDV beyannamesi verilme süresi 05.01.2027 tarihine kadar uzatılmıştır.".into(),
+                source_url: "https://ebelge.gib.gov.tr/duyurular.html".into(),
+            },
+            DetectedSignal {
+                source_id: "aa-ekonomi".into(),
+                source_name: "AA".into(),
+                tier: "early_warning".into(),
+                can_modify_deadlines: false,
+                category: "deadline_extension".into(),
+                matched_keyword: "süre uzatıldı".into(),
+                snippet: "Muhtasar süresi 10.01.2027 tarihine kadar uzatıldı.".into(),
+                source_url: "https://www.aa.com.tr".into(),
+            },
+            DetectedSignal {
+                source_id: "gib-vergi-takvimi".into(),
+                source_name: "GİB".into(),
+                tier: "official".into(),
+                can_modify_deadlines: true,
+                category: "deadline_extension".into(),
+                matched_keyword: "süresi uzatılmıştır".into(),
+                snippet: "Geçici vergi süresi 15.11.2026 tarihine kadar uzatılmıştır.".into(),
+                source_url: "https://ebelge.gib.gov.tr/duyurular.html".into(),
+            },
+        ];
+
+        let added = sync_official_overrides(&mut cfg, &rules, &signals, today);
+        assert_eq!(added, 1);
+        assert_eq!(cfg.deadline_overrides.len(), 1);
+        assert_eq!(cfg.deadline_overrides[0].rule_id, "kdv-1-beyannamesi");
+        assert_eq!(cfg.deadline_overrides[0].year, 2026);
+        assert_eq!(cfg.deadline_overrides[0].month, 12);
+        assert_eq!(cfg.deadline_overrides[0].new_due_date, "2027-01-05");
+    }
+
+    #[test]
+    fn test_sync_official_timeline_dedup_and_official_only() {
+        let mut existing = Vec::new();
+        let signals = vec![
+            DetectedSignal {
+                source_id: "gib-vergi-takvimi".into(),
+                source_name: "GİB".into(),
+                tier: "official".into(),
+                can_modify_deadlines: true,
+                category: "deadline_extension".into(),
+                matched_keyword: "süresi uzatılmıştır".into(),
+                snippet: "KDV Beyannamesi Verilme Süresi Uzatılmıştır".into(),
+                source_url: "https://ebelge.gib.gov.tr/duyurular.html".into(),
+            },
+            DetectedSignal {
+                source_id: "aa-ekonomi".into(),
+                source_name: "AA".into(),
+                tier: "early_warning".into(),
+                can_modify_deadlines: false,
+                category: "deadline_extension".into(),
+                matched_keyword: "süre uzatıldı".into(),
+                snippet: "Erken Uyarı Haberi Eklenmemeli".into(),
+                source_url: "https://www.aa.com.tr".into(),
+            },
+        ];
+
+        let first = sync_official_timeline(&mut existing, &signals, "2026-12-22");
+        assert_eq!(first, 1);
+        assert_eq!(existing[0].id, "auto-2026-12-22-gib-vergi-takvimi-1");
+
+        // Second run must deduplicate
+        let second = sync_official_timeline(&mut existing, &signals, "2026-12-22");
+        assert_eq!(second, 0);
+        assert_eq!(existing.len(), 1);
     }
 }

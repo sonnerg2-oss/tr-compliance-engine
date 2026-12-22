@@ -10,9 +10,12 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
   pages: write
   id-token: write
+
+concurrency:
+  group: autonomous-ecosystem
+  cancel-in-progress: false
 
 jobs:
   market-sync:
@@ -20,46 +23,56 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: dtolnay/rust-toolchain@stable
       - name: Piyasa Verilerini Senkronize Et
         run: cargo run --release --bin market_sync
+      - name: Fail-Closed Kalite Kapisi (Piyasa)
+        run: cargo test --release
       - name: Degisiklik Varsa Main Dalina Push Et
         run: |
           git add data/market_snapshot.json data/market_history.json
           if ! git diff --cached --quiet -- data/market_snapshot.json data/market_history.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "chore(market): guncel TCMB doviz ve altin/gumus verileri"
+            git commit -m "chore(market): guncel piyasa ve emtia verileri"
+            git pull --rebase origin main
             git push origin HEAD:main
           else
             echo "Piyasa verilerinde degisiklik yok."
           fi
 
   autonomous-watch:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '0 0,12 * * *')
+    needs: [market-sync]
+    if: "!cancelled() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '0 0,12 * * *'))"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: dtolnay/rust-toolchain@stable
-      - name: 14 Kaynagi Tara
+      - name: 14 Kaynagi Tara ve Otonom Verileri Guncelle
         id: watch
         run: cargo run --release --bin watcher
-      - name: Degisiklik Varsa Otomatik PR Ac
-        if: steps.watch.outputs.has_signals == 'true'
-        uses: peter-evans/create-pull-request@v6
-        with:
-          commit-message: "chore(auto): resmi kaynak tarama raporu guncellendi"
-          title: "[Otonom Sistem] Yeni Mevzuat / Takvim Guncellemesi"
-          body-path: PR_REPORT.md
-          add-paths: |
-            data/audit_log.json
-            PR_REPORT.md
-          branch: bot/autonomous-sync
-          delete-branch: true
+      - name: Fail-Closed Kalite Kapisi (Mevzuat ve Sema)
+        run: cargo test --release
+      - name: Degisiklik Varsa Main Dalina Otonom Push Et
+        run: |
+          git add data/timeline.json data/overrides.json data/system_health.json
+          if ! git diff --cached --quiet -- data/timeline.json data/overrides.json data/system_health.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore(auto): otonom mevzuat tarama, karar hafizasi ve saglik raporu"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          else
+            echo "Otonom taramada yayinlanacak yeni degisiklik yok."
+          fi
 
   quality-guard:
-    needs: [market-sync]
-    if: always() && (needs.market-sync.result == 'success' || needs.market-sync.result == 'skipped')
+    needs: [market-sync, autonomous-watch]
+    if: always() && (needs.market-sync.result == 'success' || needs.market-sync.result == 'skipped') && (needs.autonomous-watch.result == 'success' || needs.autonomous-watch.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -71,7 +84,7 @@ jobs:
 
   build-and-deploy:
     needs: [quality-guard]
-    if: always() && needs.quality-guard.result == 'success' && github.ref == 'refs/heads/main'
+    if: needs.quality-guard.result == 'success' && github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

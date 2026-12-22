@@ -810,6 +810,10 @@ fn main() {
         .expect("data/market_snapshot.json public/data/ altina kopyalanamadi");
     fs::copy("data/market_history.json", "public/data/market_history.json")
         .expect("data/market_history.json public/data/ altina kopyalanamadi");
+    if std::path::Path::new("data/system_health.json").exists() {
+        fs::copy("data/system_health.json", "public/data/system_health.json")
+            .expect("data/system_health.json public/data/ altina kopyalanamadi");
+    }
     println!("99 Yillik Tatil Verisi ve JSON veri setleri public/data/ altina uretildi.");
 
     // 2. Build public/index.html with embedded rules, sectors, overrides, timeline & market JSON
