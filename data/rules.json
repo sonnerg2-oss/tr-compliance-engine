@@ -37,7 +37,7 @@
     "penalty_risk": "Gecikme Zammı ve Teşvik İptali",
     "frequency": "monthly",
     "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-    "deadline_day": 30,
+    "deadline_day": 31,
     "shift_on_holiday": true,
     "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null, "min_employees": null, "requires_vehicle": null }
   },
@@ -63,7 +63,7 @@
     "legal_basis": "197 Sayılı MTV Kanunu Md. 9",
     "description": "İşletme aktifine kayıtlı taşıtların Ocak ve Temmuz dönemi vergi taksitleri.",
     "penalty_risk": "Gecikme Zammı ve Araç Muayene Engeli",
-    "frequency": "yearly",
+    "frequency": "biannual",
     "target_months": [1, 7],
     "deadline_day": 31,
     "shift_on_holiday": true,
@@ -135,7 +135,7 @@
     "penalty_risk": "Teminat İadesi ve İskan Engeli",
     "frequency": "quarterly",
     "target_months": [3, 6, 9, 12],
-    "deadline_day": 30,
+    "deadline_day": 31,
     "shift_on_holiday": true,
     "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["insaat"], "min_employees": null, "requires_vehicle": null }
   },
@@ -177,17 +177,17 @@
     "penalty_risk": "İdari Para Cezası ve Üst Limit Ruhsat Askısı",
     "frequency": "quarterly",
     "target_months": [3, 6, 9, 12],
-    "deadline_day": 30,
+    "deadline_day": 31,
     "shift_on_holiday": true,
     "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["saglik"], "min_employees": null, "requires_vehicle": null }
   },
   {
     "id": "lojistik-u-etds-bildirimi",
-    "title": "U-ETDS Lojistik ve Taşımacılık Veri Bildirimi",
+    "title": "U-ETDS Sefer Bildirimi Aylık Uyum Kontrolü",
     "institution": "T.C. Ulaştırma ve Altyapı Bakanlığı",
     "portal_url": "https://uetds.uab.gov.tr",
     "legal_basis": "Karayolu Taşıma Yönetmeliği Md. 40",
-    "description": "Karayolu eşya ve yolcu taşımacılığı yapan işletmelerin sefer ve yük verilerinin U-ETDS sistemine bildirimi.",
+    "description": "Karayolu eşya ve yolcu taşımacılığında sefer bazlı (anlık) yapılan U-ETDS yük ve yolcu bildirimlerinin eksik kayıtlara karşı aylık periyodik kontrolü.",
     "penalty_risk": "Uyarma Cezası ve Yetki Belgesi İptal Riski",
     "frequency": "monthly",
     "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
@@ -211,17 +211,31 @@
   },
   {
     "id": "danismanlik-e-defter-berat",
-    "title": "E-Defter Berat Yükleme ve Zaman Damgası Kontrolü",
+    "title": "E-Defter Berat Yükleme (Kurumlar Vergisi)",
     "institution": "Gelir İdaresi Başkanlığı (GİB)",
     "portal_url": "https://edefter.gov.tr",
-    "legal_basis": "VUK Genel Tebliği Sıra No: 509 & 421",
-    "description": "E-Defter mükelleflerinin aylık veya 3 aylık yevmiye ve kebir defteri beratlarının GİB sistemine yüklenmesi.",
+    "legal_basis": "VUK Genel Tebliği Sıra No: 509 & e-Defter Tebliği",
+    "description": "Limited ve Anonim şirketlerin e-Defter (yevmiye/kebir) beratlarının ilgili ayı izleyen 4. ayın 14. günü sonuna kadar GİB sistemine yüklenmesi.",
     "penalty_risk": "Özel Usulsüzlük Cezası ve Defter Geçersizliği",
     "frequency": "monthly",
     "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-    "deadline_day": 30,
+    "deadline_day": 14,
     "shift_on_holiday": true,
-    "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["danismanlik"], "min_employees": null, "requires_vehicle": null }
+    "filters": { "company_types": ["ltd", "as"], "sectors": null, "min_employees": null, "requires_vehicle": null }
+  },
+  {
+    "id": "e-defter-berat-gelir",
+    "title": "E-Defter Berat Yükleme (Gelir Vergisi / Şahıs)",
+    "institution": "Gelir İdaresi Başkanlığı (GİB)",
+    "portal_url": "https://edefter.gov.tr",
+    "legal_basis": "VUK Genel Tebliği Sıra No: 509 & e-Defter Tebliği",
+    "description": "Bilanço esasına tabi şahıs işletmelerinin e-Defter (yevmiye/kebir) beratlarının ilgili ayı izleyen 4. ayın 10. günü sonuna kadar GİB sistemine yüklenmesi.",
+    "penalty_risk": "Özel Usulsüzlük Cezası ve Defter Geçersizliği",
+    "frequency": "monthly",
+    "target_months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "deadline_day": 10,
+    "shift_on_holiday": true,
+    "filters": { "company_types": ["sahis"], "sectors": null, "min_employees": null, "requires_vehicle": null }
   },
   {
     "id": "otomotiv-yetki-belgesi-kontrol",
@@ -289,7 +303,7 @@
     "penalty_risk": "Aylık Tekrarlayan İdari Para Cezası",
     "frequency": "quarterly",
     "target_months": [3, 6, 9, 12],
-    "deadline_day": 30,
+    "deadline_day": 31,
     "shift_on_holiday": true,
     "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null, "min_employees": 1, "requires_vehicle": null }
   },
@@ -303,23 +317,23 @@
     "penalty_risk": "6183 Sayılı Kanun Kapsamında Gecikme Zammı",
     "frequency": "biannual",
     "target_months": [6, 10],
-    "deadline_day": 30,
+    "deadline_day": 31,
     "shift_on_holiday": true,
     "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null, "min_employees": null, "requires_vehicle": null }
   },
   {
     "id": "as-olagan-genel-kurul",
-    "title": "Anonim Şirket Olağan Genel Kurul Toplantısı ve Tescili",
+    "title": "A.Ş. ve Ltd. Olağan Genel Kurul Toplantısı ve Tescili",
     "institution": "Ticaret Sicil / MERSİS",
     "portal_url": "https://mersis.ticaret.gov.tr",
-    "legal_basis": "6102 Sayılı TTK Md. 409",
-    "description": "Anonim şirketlerde hesap döneminin sona ermesinden itibaren ilk üç ay içinde yapılması gereken olağan genel kurul toplantısı ve tescili.",
+    "legal_basis": "6102 Sayılı TTK Md. 409 & Md. 617",
+    "description": "Anonim ve Limited şirketlerde hesap döneminin sona ermesinden itibaren ilk üç ay içinde yapılması gereken olağan genel kurul toplantısı ve tescili.",
     "penalty_risk": "Organ Eksikliği ve Yönetsel Sorumluluk Riski",
     "frequency": "yearly",
     "target_months": [3],
     "deadline_day": 31,
     "shift_on_holiday": true,
-    "filters": { "company_types": ["as"], "sectors": null, "min_employees": null, "requires_vehicle": null }
+    "filters": { "company_types": ["ltd", "as"], "sectors": null, "min_employees": null, "requires_vehicle": null }
   },
   {
     "id": "emlak-cevre-temizlik-vergisi",
@@ -331,7 +345,7 @@
     "penalty_risk": "Gecikme Zammı ve Belediye Haciz İşlemi",
     "frequency": "biannual",
     "target_months": [5, 11],
-    "deadline_day": 30,
+    "deadline_day": 31,
     "shift_on_holiday": true,
     "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": null, "min_employees": null, "requires_vehicle": null }
   },
@@ -387,7 +401,7 @@
     "penalty_risk": "İdari Para Cezası ve Tüketici Hakem Heyeti Yaptırımı",
     "frequency": "biannual",
     "target_months": [6, 12],
-    "deadline_day": 30,
+    "deadline_day": 31,
     "shift_on_holiday": true,
     "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["eticaret"], "min_employees": null, "requires_vehicle": null }
   },
@@ -415,7 +429,7 @@
     "penalty_risk": "İdari Para Cezası ve Ürün Müsadere Riski",
     "frequency": "quarterly",
     "target_months": [3, 6, 9, 12],
-    "deadline_day": 30,
+    "deadline_day": 31,
     "shift_on_holiday": true,
     "filters": { "company_types": ["sahis", "ltd", "as"], "sectors": ["gida"], "min_employees": null, "requires_vehicle": null }
   }
