@@ -1,0 +1,13 @@
+{
+  "generated_at": "2026-12-22T09:09:50.609777383+00:00",
+  "status": "degraded",
+  "total_sources": 14,
+  "healthy_sources": 13,
+  "failed_sources": 1,
+  "failed_source_ids": [
+    "gib-vergi-takvimi"
+  ],
+  "signals_detected": 2,
+  "timeline_added": 0,
+  "overrides_added": 0
+}
