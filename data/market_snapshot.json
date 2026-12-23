@@ -1,33 +1,33 @@
 {
-  "updated_at": "2026-12-23T18:55:28.899507830+00:00",
-  "tcmb_date": "2026-12-23",
+  "updated_at": "2026-12-23T19:24:25.406017416+00:00",
+  "tcmb_date": "23.12.2026",
   "currencies": [
     {
       "code": "USD",
       "name": "Amerikan Doları",
       "unit": "TL",
-      "buy": null,
-      "sell": 51.463,
-      "change_pct": -0.01,
-      "source": "Frankfurter (ECB Yedek)"
+      "buy": 51.3992,
+      "sell": 51.4918,
+      "change_pct": 0.05,
+      "source": "TCMB"
     },
     {
       "code": "EUR",
       "name": "Euro",
       "unit": "TL",
-      "buy": null,
-      "sell": 54.9525,
-      "change_pct": -0.2,
-      "source": "Frankfurter (ECB Yedek)"
+      "buy": 54.9107,
+      "sell": 55.0096,
+      "change_pct": -0.1,
+      "source": "TCMB"
     },
     {
       "code": "GBP",
       "name": "İngiliz Sterlini",
       "unit": "TL",
-      "buy": null,
-      "sell": 65.6776,
-      "change_pct": -0.26,
-      "source": "Frankfurter (ECB Yedek)"
+      "buy": 65.5029,
+      "sell": 65.8444,
+      "change_pct": -0.01,
+      "source": "TCMB"
     }
   ],
   "commodities": [
@@ -36,7 +36,7 @@
       "name": "Ons Altın",
       "unit": "USD/Ons",
       "buy": null,
-      "sell": 3606.36,
+      "sell": 3606.59,
       "change_pct": 0.31,
       "source": "Gold-API"
     },
@@ -45,8 +45,8 @@
       "name": "Ons Gümüş",
       "unit": "USD/Ons",
       "buy": null,
-      "sell": 41.67,
-      "change_pct": 0.87,
+      "sell": 41.65,
+      "change_pct": 0.82,
       "source": "Gold-API"
     },
     {
@@ -54,9 +54,9 @@
       "name": "Gram Altın",
       "unit": "TL",
       "buy": null,
-      "sell": 5966.99,
-      "change_pct": 0.3,
-      "source": "Gold-API + Frankfurter (ECB Yedek)"
+      "sell": 5970.71,
+      "change_pct": 0.36,
+      "source": "Gold-API + TCMB"
     },
     {
       "code": "GRAM_GUMUS",
@@ -65,7 +65,7 @@
       "buy": null,
       "sell": 68.95,
       "change_pct": 0.86,
-      "source": "Gold-API + Frankfurter (ECB Yedek)"
+      "source": "Gold-API + TCMB"
     }
   ],
   "macro_indicators": [
