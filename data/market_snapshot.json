@@ -1,33 +1,33 @@
 {
-  "updated_at": "2026-12-24T05:47:45.468792036+00:00",
-  "tcmb_date": "2026-12-23",
+  "updated_at": "2026-12-24T12:55:58.437731584+00:00",
+  "tcmb_date": "24.12.2026",
   "currencies": [
     {
       "code": "USD",
       "name": "Amerikan Doları",
       "unit": "TL",
-      "buy": null,
-      "sell": 51.463,
-      "change_pct": -0.06,
-      "source": "Frankfurter (ECB Yedek)"
+      "buy": 51.4146,
+      "sell": 51.5072,
+      "change_pct": 0.03,
+      "source": "TCMB"
     },
     {
       "code": "EUR",
       "name": "Euro",
       "unit": "TL",
-      "buy": null,
-      "sell": 54.9525,
-      "change_pct": -0.1,
-      "source": "Frankfurter (ECB Yedek)"
+      "buy": 54.9335,
+      "sell": 55.0325,
+      "change_pct": 0.04,
+      "source": "TCMB"
     },
     {
       "code": "GBP",
       "name": "İngiliz Sterlini",
       "unit": "TL",
-      "buy": null,
-      "sell": 65.6776,
-      "change_pct": -0.25,
-      "source": "Frankfurter (ECB Yedek)"
+      "buy": 65.5494,
+      "sell": 65.8912,
+      "change_pct": 0.07,
+      "source": "TCMB"
     }
   ],
   "commodities": [
@@ -36,8 +36,8 @@
       "name": "Ons Altın",
       "unit": "USD/Ons",
       "buy": null,
-      "sell": 3645.62,
-      "change_pct": 1.08,
+      "sell": 3637.85,
+      "change_pct": 0.87,
       "source": "Gold-API"
     },
     {
@@ -45,8 +45,8 @@
       "name": "Ons Gümüş",
       "unit": "USD/Ons",
       "buy": null,
-      "sell": 42.33,
-      "change_pct": 1.63,
+      "sell": 42.41,
+      "change_pct": 1.83,
       "source": "Gold-API"
     },
     {
@@ -54,18 +54,18 @@
       "name": "Gram Altın",
       "unit": "TL",
       "buy": null,
-      "sell": 6031.95,
-      "change_pct": 1.03,
-      "source": "Gold-API + Frankfurter (ECB Yedek)"
+      "sell": 6024.26,
+      "change_pct": 0.9,
+      "source": "Gold-API + TCMB"
     },
     {
       "code": "GRAM_GUMUS",
       "name": "Gram Gümüş",
       "unit": "TL",
       "buy": null,
-      "sell": 70.04,
-      "change_pct": 1.58,
-      "source": "Gold-API + Frankfurter (ECB Yedek)"
+      "sell": 70.23,
+      "change_pct": 1.86,
+      "source": "Gold-API + TCMB"
     }
   ],
   "macro_indicators": [
