@@ -1,5 +1,20 @@
 [
   {
+    "id": "auto-2026-12-24-gib-vergi-takvimi-1",
+    "date": "2026-12-24",
+    "category": "vergi",
+    "headline": "463 Sıra No’lu Vergi Usul Kanunu Genel Tebliği",
+    "plain_summary": "GİB Vergi Takvimi & e-Belge Duyurular resmi duyurusunda 'vergi usul kanunu genel tebliği' başlığıyla otonom olarak tespit edilen güncelleme.",
+    "who_is_affected": [
+      "Tüm İşletmeler"
+    ],
+    "impact": "bilgilendirme",
+    "pinned": false,
+    "macro_context": null,
+    "official_source": "GİB Vergi Takvimi & e-Belge Duyurular",
+    "source_url": "https://ebelge.gib.gov.tr/duyurular.html"
+  },
+  {
     "id": "auto-2026-12-23-gib-vergi-takvimi-1",
     "date": "2026-12-23",
     "category": "vergi",
