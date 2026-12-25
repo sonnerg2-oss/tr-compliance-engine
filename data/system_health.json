@@ -1,11 +1,13 @@
 {
-  "generated_at": "2026-12-25T05:40:55.051842569+00:00",
-  "status": "healthy",
+  "generated_at": "2026-12-25T18:40:09.755281420+00:00",
+  "status": "degraded",
   "total_sources": 14,
-  "healthy_sources": 14,
-  "failed_sources": 0,
-  "failed_source_ids": [],
-  "signals_detected": 8,
+  "healthy_sources": 13,
+  "failed_sources": 1,
+  "failed_source_ids": [
+    "resmi-gazete"
+  ],
+  "signals_detected": 11,
   "timeline_added": 0,
   "overrides_added": 0
 }
