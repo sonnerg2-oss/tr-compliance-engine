@@ -1,11 +1,12 @@
 {
-  "generated_at": "2026-12-25T18:40:09.755281420+00:00",
+  "generated_at": "2026-12-26T05:36:09.014647262+00:00",
   "status": "degraded",
   "total_sources": 14,
-  "healthy_sources": 13,
-  "failed_sources": 1,
+  "healthy_sources": 12,
+  "failed_sources": 2,
   "failed_source_ids": [
-    "resmi-gazete"
+    "csgb-kvkk",
+    "tobb-odalar"
   ],
   "signals_detected": 11,
   "timeline_added": 0,
