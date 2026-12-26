@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T19:08:00.790989281+00:00",
+  "updated_at": "2026-12-26T05:33:22.211094588+00:00",
   "tcmb_date": "25.12.2026",
   "currencies": [
     {
@@ -8,7 +8,7 @@
       "unit": "TL",
       "buy": 51.4565,
       "sell": 51.5492,
-      "change_pct": 0.08,
+      "change_pct": 0.0,
       "source": "TCMB"
     },
     {
@@ -17,7 +17,7 @@
       "unit": "TL",
       "buy": 55.073,
       "sell": 55.1722,
-      "change_pct": 0.25,
+      "change_pct": 0.0,
       "source": "TCMB"
     },
     {
@@ -26,7 +26,7 @@
       "unit": "TL",
       "buy": 65.7278,
       "sell": 66.0705,
-      "change_pct": 0.27,
+      "change_pct": 0.0,
       "source": "TCMB"
     }
   ],
@@ -46,7 +46,7 @@
       "unit": "USD/Ons",
       "buy": null,
       "sell": 42.62,
-      "change_pct": -0.0,
+      "change_pct": -0.01,
       "source": "Gold-API"
     },
     {
@@ -55,7 +55,7 @@
       "unit": "TL",
       "buy": null,
       "sell": 6027.75,
-      "change_pct": 0.08,
+      "change_pct": 0.0,
       "source": "Gold-API + TCMB"
     },
     {
@@ -64,7 +64,7 @@
       "unit": "TL",
       "buy": null,
       "sell": 70.64,
-      "change_pct": 0.09,
+      "change_pct": 0.0,
       "source": "Gold-API + TCMB"
     }
   ],
@@ -98,7 +98,7 @@
       "label": "Aktif İzlenen Kaynak",
       "value": "14 Kurum",
       "plain_note": "Resmî Gazete, GİB, SGK, TCMB ve ekonomi akışları",
-      "updated_at": "2026-12-25",
+      "updated_at": "2026-12-26",
       "source": "TR-UYUM"
     }
   ]
