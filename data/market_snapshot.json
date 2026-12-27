@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T17:37:04.291866718+00:00",
+  "updated_at": "2026-12-27T05:23:18.929919385+00:00",
   "tcmb_date": "25.12.2026",
   "currencies": [
     {
@@ -98,7 +98,7 @@
       "label": "Aktif İzlenen Kaynak",
       "value": "14 Kurum",
       "plain_note": "Resmî Gazete, GİB, SGK, TCMB ve ekonomi akışları",
-      "updated_at": "2026-12-26",
+      "updated_at": "2026-12-27",
       "source": "TR-UYUM"
     }
   ]
