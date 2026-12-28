@@ -155,6 +155,37 @@ fn extract_tr_dates(text: &str) -> Vec<NaiveDate> {
     dates
 }
 
+/// "5 Ocak 2027" bicimindeki yaziyla verilmis tam tarihleri (yil zorunlu) cikarir.
+/// Girdi `to_tr_lowercase` ile kucultulmus olmalidir.
+fn extract_tr_text_dates(lower: &str) -> Vec<NaiveDate> {
+    const MONTHS: [&str; 12] = [
+        "ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül",
+        "ekim", "kasım", "aralık",
+    ];
+    let words: Vec<&str> = lower
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .collect();
+    let mut dates = Vec::new();
+    for w in words.windows(3) {
+        let Some(month) = MONTHS.iter().position(|m| *m == w[1]) else {
+            continue;
+        };
+        if w[0].len() > 2 || w[2].len() != 4 {
+            continue;
+        }
+        let (Ok(day), Ok(year)) = (w[0].parse::<u32>(), w[2].parse::<i32>()) else {
+            continue;
+        };
+        if let Some(d) = NaiveDate::from_ymd_opt(year, month as u32 + 1, day) {
+            if !dates.contains(&d) {
+                dates.push(d);
+            }
+        }
+    }
+    dates
+}
+
 fn infer_rule_id_from_snippet(lower_snippet: &str) -> Option<&'static str> {
     if lower_snippet.contains("muhtasar") || lower_snippet.contains("mphb") {
         Some("muhtasar-prim-hizmet")
@@ -312,11 +343,16 @@ fn sync_official_overrides(
         if s.tier != "official" || !s.can_modify_deadlines {
             continue;
         }
-        let dates = extract_tr_dates(&s.snippet);
+        let mut dates = extract_tr_dates(&s.snippet);
+        let lower = to_tr_lowercase(&s.snippet);
+        // Yaziyla tarih yalnizca sure uzatimlarinda kullanilir; idari izin tek basina
+        // vergi surelerini uzatmadigi icin o yol bilerek genisletilmez.
+        if s.category == "deadline_extension" {
+            dates.extend(extract_tr_text_dates(&lower));
+        }
         if dates.is_empty() {
             continue;
         }
-        let lower = to_tr_lowercase(&s.snippet);
 
         if s.category == "deadline_extension" {
             let Some(rule_id) = infer_rule_id_from_snippet(&lower) else {
@@ -325,7 +361,11 @@ fn sync_official_overrides(
             let Some(rule) = rules.iter().find(|r| r.id == rule_id) else {
                 continue;
             };
-            if let Some(&target_date) = dates.iter().find(|&&d| d > today && d <= max_date) {
+            if let Some(&target_date) = dates
+                .iter()
+                // Duyuruda eski ve yeni son gun birlikte gecebilir; yeni olan en gec tarihtir.
+                .filter(|&&d| d > today && d <= max_date)
+                .max() {
                 let Some((year, month)) = resolve_extended_rule_period(rule, today, target_date) else {
                     continue;
                 };
@@ -1173,6 +1213,29 @@ mod tests {
         assert_eq!(cfg.deadline_overrides[0].year, 2026);
         assert_eq!(cfg.deadline_overrides[0].month, 12);
         assert_eq!(cfg.deadline_overrides[0].new_due_date, "2027-01-05");
+
+        // Yaziyla tarih + eski son gun ayni duyuruda: Aralik donemi 5 Ocak'a uzamali
+        let mut text_cfg = OverridesConfig::default();
+        let mut text_signal = signals[0].clone();
+        text_signal.snippet = "28 Aralık 2026 günü sonuna kadar verilmesi gereken KDV beyannamelerinin verilme süresi 5 Ocak 2027 Salı gününe kadar uzatılmıştır.".into();
+        assert_eq!(sync_official_overrides(&mut text_cfg, &rules, &[text_signal.clone()], today), 1);
+        assert_eq!(text_cfg.deadline_overrides[0].month, 12);
+        assert_eq!(text_cfg.deadline_overrides[0].new_due_date, "2027-01-05");
+        // Ikinci calisma tekrar eklemez
+        assert_eq!(sync_official_overrides(&mut text_cfg, &rules, &[text_signal], today), 0);
+
+        // Resmi olmayan kaynak yaziyla tarihte de yok sayilir
+        let mut news = signals[1].clone();
+        news.snippet = "KDV beyanname süresi 5 Ocak 2027 tarihine kadar uzatıldı.".into();
+        assert_eq!(sync_official_overrides(&mut OverridesConfig::default(), &rules, &[news], today), 0);
+    }
+
+    #[test]
+    fn test_extract_tr_text_dates() {
+        let d = |y, m, day| NaiveDate::from_ymd_opt(y, m, day).unwrap();
+        let get = |t: &str| extract_tr_text_dates(&to_tr_lowercase(t));
+        assert_eq!(get("30 HAZİRAN 2026 ve 1 Kasım 2026'ya kadar"), vec![d(2026, 6, 30), d(2026, 11, 1)]);
+        assert!(get("31 Haziran 2026, 5 Ocak, Ocak 2027, 105 Ocak 2027").is_empty());
     }
 
     #[test]
