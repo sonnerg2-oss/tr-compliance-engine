@@ -84,7 +84,8 @@ jobs:
 
   build-and-deploy:
     needs: [quality-guard]
-    if: needs.quality-guard.result == 'success' && github.ref == 'refs/heads/main'
+    # !cancelled() sart: yoksa atlanan autonomous-watch/market-sync yayini da atlatir
+    if: "!cancelled() && needs.quality-guard.result == 'success' && github.ref == 'refs/heads/main'"
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
