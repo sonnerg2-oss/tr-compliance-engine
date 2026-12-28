@@ -6,7 +6,7 @@ use reqwest::{
 use scraper::{Html, Selector};
 use serde::{Deserialize, Serialize};
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     fs,
     io::Write,
     time::Duration,
@@ -20,6 +20,10 @@ const MAX_NEW_TIMELINE_PER_RUN: usize = 3;
 const MAX_TIMELINE_EVENTS: usize = 100;
 const OVERRIDE_WINDOW_DAYS: i64 = 60;
 const WATCHER_RETRY_ATTEMPTS: u32 = 2;
+const SEEN_PATH: &str = "data/seen_announcements.json";
+/// Bir duyuru sayfasinda tek seferde bundan fazla "yeni" baslik cikarsa sayfa yeniden
+/// duzenlenmis sayilir: hepsi goruldu olarak kaydedilir, haber yapilmaz.
+const MAX_FRESH_PER_SOURCE: usize = 5;
 
 #[derive(Debug, Deserialize)]
 struct SourcesConfig {
@@ -60,6 +64,9 @@ struct SourceAuditResult {
     total_lines_read: usize,
     sample_headlines: Vec<String>,
     signals: Vec<DetectedSignal>,
+    /// Resmi ve son gun degistirebilen kaynak mi (goruldu hafizasina girer)
+    #[serde(default)]
+    tracked: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -240,6 +247,69 @@ fn resolve_extended_rule_period(
         }
     }
     best.map(|(_, y, m)| (y, m))
+}
+
+/// Bir sayfada daha once gorulen basliklar. Sayfada zaten duran eski duyurularin
+/// "bugunun haberi" sanilmasini onler.
+#[derive(Debug, Default, Serialize, Deserialize, PartialEq, Clone)]
+struct SeenSource {
+    keywords: BTreeSet<String>,
+    headlines: BTreeSet<String>,
+}
+
+/// Anahtar: gercekten okunan sayfa adresi (birincil ve yedek adres ayri izlenir).
+type SeenRegistry = BTreeMap<String, SeenSource>;
+
+fn headline_key(snippet: &str) -> String {
+    to_tr_lowercase(snippet.trim())
+}
+
+/// Yalnizca ilk gorulmesinden sonra sayfaya eklenen resmi duyurulari dondurur ve
+/// hafizayi gunceller. Ilk kez okunan sayfa veya ilk kez aranan anahtar kelime
+/// sadece hafizaya alinir.
+fn take_fresh_signals(
+    registry: &mut SeenRegistry,
+    audits: &[SourceAuditResult],
+    keywords: &BTreeSet<String>,
+) -> Vec<DetectedSignal> {
+    let mut fresh = Vec::new();
+    for audit in audits {
+        let official: Vec<&DetectedSignal> = audit
+            .signals
+            .iter()
+            .filter(|s| s.tier == "official" && s.can_modify_deadlines)
+            .collect();
+        // Bos ya da okunamayan sayfa hafizaya alinmaz; yoksa sonraki okumada her sey yeni gorunur.
+        if !audit.tracked || audit.total_lines_read == 0 {
+            continue;
+        }
+        let known = registry.entry(audit.source_url.clone()).or_default();
+        let candidates: Vec<&DetectedSignal> = official
+            .iter()
+            .copied()
+            .filter(|s| {
+                known.keywords.contains(&s.matched_keyword)
+                    && !known.headlines.contains(&headline_key(&s.snippet))
+            })
+            .collect();
+        let distinct: BTreeSet<String> =
+            candidates.iter().map(|s| headline_key(&s.snippet)).collect();
+        // Resmi Gazete'nin ana sayfasi her gun bastan yenilenir; sinir ona uygulanmaz.
+        if distinct.len() > MAX_FRESH_PER_SOURCE && audit.source_id != "resmi-gazete" {
+            eprintln!(
+                "[UYARI] {}: {} yeni baslik birden goruldu; sayfa degismis sayildi, haber yapilmadi.",
+                audit.source_name,
+                distinct.len()
+            );
+        } else {
+            fresh.extend(candidates.into_iter().cloned());
+        }
+        known.keywords.extend(keywords.iter().cloned());
+        known
+            .headlines
+            .extend(official.iter().map(|s| headline_key(&s.snippet)));
+    }
+    fresh
 }
 
 fn sync_official_timeline(
@@ -655,6 +725,7 @@ async fn scan_source(
             total_lines_read: 0,
             sample_headlines: vec!["Dahili 99 yıllık takvim motoru aktif".to_string()],
             signals: Vec::new(),
+            tracked: false,
         };
     }
 
@@ -697,6 +768,7 @@ async fn scan_source(
             total_lines_read: 0,
             sample_headlines: Vec::new(),
             signals: Vec::new(),
+            tracked: false,
         };
     };
 
@@ -709,6 +781,7 @@ async fn scan_source(
             total_lines_read: 0,
             sample_headlines: Vec::new(),
             signals: Vec::new(),
+            tracked: false,
         };
     };
 
@@ -762,6 +835,7 @@ async fn scan_source(
         total_lines_read: lines.len(),
         sample_headlines,
         signals,
+        tracked: source.tier == "official" && source.can_modify_deadlines,
     }
 }
 
@@ -893,6 +967,9 @@ async fn main() {
         .build()
         .expect("HTTP istemcisi oluşturulamadı");
 
+    let all_keywords: BTreeSet<String> =
+        config.trigger_keywords.values().flatten().cloned().collect();
+
     let mut tasks = Vec::new();
     for source in config.sources {
         let client_clone = client.clone();
@@ -939,10 +1016,20 @@ async fn main() {
     };
 
     // Otonom timeline.json guncellemesi (yalnizca resmi kaynaklar, dedup + max 3/calisma)
+    // Bozuk hafiza sessizce sifirlanmaz: isi durdurup eski kayitlari korur.
+    let mut seen: SeenRegistry = match fs::read_to_string(SEEN_PATH) {
+        Ok(raw) => serde_json::from_str(&raw).expect("data/seen_announcements.json format hatasi"),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => SeenRegistry::new(),
+        Err(e) => panic!("data/seen_announcements.json okunamadi: {e}"),
+    };
+    let seen_before = seen.clone();
+    let fresh_signals = take_fresh_signals(&mut seen, &report.audit_results, &all_keywords);
+    println!("[HAFIZA] Gercekten yeni resmi sinyal: {}", fresh_signals.len());
+
     let mut timeline_added = 0usize;
     if let Ok(raw_tl) = fs::read_to_string("data/timeline.json") {
         if let Ok(mut timeline) = serde_json::from_str::<Vec<TimelineEvent>>(&raw_tl) {
-            timeline_added = sync_official_timeline(&mut timeline, &report.signals, &today_str);
+            timeline_added = sync_official_timeline(&mut timeline, &fresh_signals, &today_str);
             if timeline_added > 0 {
                 fs::write(
                     "data/timeline.json",
@@ -951,6 +1038,26 @@ async fn main() {
                 .expect("data/timeline.json yazilamadi");
             }
         }
+    }
+
+    // Calisma basi sinira takilan yeni basliklar unutulur ki sonraki taramada yayinlansin.
+    if let Ok(raw_tl) = fs::read_to_string("data/timeline.json") {
+        if let Ok(timeline) = serde_json::from_str::<Vec<TimelineEvent>>(&raw_tl) {
+            let published: HashSet<String> =
+                timeline.iter().map(|e| headline_key(&e.headline)).collect();
+            for s in &fresh_signals {
+                let key = headline_key(&s.snippet);
+                if !published.contains(&key) {
+                    if let Some(entry) = seen.get_mut(&s.source_url) {
+                        entry.headlines.remove(&key);
+                    }
+                }
+            }
+        }
+    }
+    if seen != seen_before {
+        fs::write(SEEN_PATH, serde_json::to_string_pretty(&seen).unwrap() + "\n")
+            .expect("data/seen_announcements.json yazilamadi");
     }
 
     // Otonom overrides.json guncellemesi (kati tarih + resmi kaynak + kural donemi dogrulamasi)
@@ -1228,6 +1335,56 @@ mod tests {
         let mut news = signals[1].clone();
         news.snippet = "KDV beyanname süresi 5 Ocak 2027 tarihine kadar uzatıldı.".into();
         assert_eq!(sync_official_overrides(&mut OverridesConfig::default(), &rules, &[news], today), 0);
+    }
+
+    #[test]
+    fn test_only_announcements_added_after_first_scan_are_fresh() {
+        let kws: BTreeSet<String> = ["tebliği".to_string()].into();
+        let audit = |id: &str, heads: &[String]| SourceAuditResult {
+            source_id: id.into(),
+            source_name: "Kaynak".into(),
+            source_url: format!("https://example.gov.tr/{id}"),
+            status: "Başarılı (200 OK)".into(),
+            total_lines_read: 10,
+            sample_headlines: vec![],
+            tracked: true,
+            signals: heads
+                .iter()
+                .map(|h| DetectedSignal {
+                    source_id: id.into(),
+                    source_name: "Kaynak".into(),
+                    tier: "official".into(),
+                    can_modify_deadlines: true,
+                    category: "regulatory_change".into(),
+                    matched_keyword: "tebliği".into(),
+                    snippet: h.clone(),
+                    source_url: format!("https://example.gov.tr/{id}"),
+                })
+                .collect(),
+        };
+        let h = |n: usize| format!("{n} Sıra No'lu Genel Tebliği");
+        let mut reg = SeenRegistry::new();
+
+        // Bos sayfa hafizaya alinmaz
+        let mut empty = audit("gib", &[]);
+        empty.total_lines_read = 0;
+        assert!(take_fresh_signals(&mut reg, &[empty], &kws).is_empty());
+        assert!(reg.is_empty());
+
+        // Ilk okuma: sayfada duran eski tebligler haber olmaz
+        assert!(take_fresh_signals(&mut reg, &[audit("gib", &[h(397), h(463)])], &kws).is_empty());
+        // Sonradan eklenen tek basina yeni sayilir, ikinci kez sayilmaz
+        let second = [audit("gib", &[h(397), h(463), h(600)])];
+        let fresh = take_fresh_signals(&mut reg, &second, &kws);
+        assert_eq!(fresh.len(), 1);
+        assert_eq!(fresh[0].snippet, h(600));
+        assert!(take_fresh_signals(&mut reg, &second, &kws).is_empty());
+
+        // Toplu degisim duyuru sayfasinda elenir, her gun yenilenen Resmi Gazete'de elenmez
+        let many: Vec<String> = (700..710).map(h).collect();
+        assert!(take_fresh_signals(&mut reg, &[audit("gib", &many)], &kws).is_empty());
+        take_fresh_signals(&mut reg, &[audit("resmi-gazete", &[])], &kws);
+        assert_eq!(take_fresh_signals(&mut reg, &[audit("resmi-gazete", &many)], &kws).len(), 10);
     }
 
     #[test]

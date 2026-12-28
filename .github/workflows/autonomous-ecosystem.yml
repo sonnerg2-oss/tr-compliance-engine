@@ -59,8 +59,8 @@ jobs:
         run: cargo test --release
       - name: Degisiklik Varsa Main Dalina Otonom Push Et
         run: |
-          git add data/timeline.json data/overrides.json data/system_health.json
-          if ! git diff --cached --quiet -- data/timeline.json data/overrides.json data/system_health.json; then
+          git add data/timeline.json data/overrides.json data/system_health.json data/seen_announcements.json
+          if ! git diff --cached --quiet -- data/timeline.json data/overrides.json data/system_health.json data/seen_announcements.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "chore(auto): otonom mevzuat tarama, karar hafizasi ve saglik raporu"
