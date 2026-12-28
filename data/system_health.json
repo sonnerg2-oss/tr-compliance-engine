@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-28T05:55:06.351252489+00:00",
+  "generated_at": "2026-12-28T19:28:42.540521748+00:00",
   "status": "healthy",
   "total_sources": 14,
   "healthy_sources": 14,
   "failed_sources": 0,
   "failed_source_ids": [],
-  "signals_detected": 10,
+  "signals_detected": 9,
   "timeline_added": 0,
   "overrides_added": 0
 }
