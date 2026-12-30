@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T21:40:36.502389109+00:00",
+  "updated_at": "2026-12-30T05:55:14.641283294+00:00",
   "tcmb_date": "29.12.2026",
   "currencies": [
     {
@@ -8,7 +8,7 @@
       "unit": "TL",
       "buy": 51.5831,
       "sell": 51.6761,
-      "change_pct": 0.05,
+      "change_pct": 0.0,
       "source": "TCMB"
     },
     {
@@ -17,7 +17,7 @@
       "unit": "TL",
       "buy": 55.0504,
       "sell": 55.1496,
-      "change_pct": -0.04,
+      "change_pct": 0.0,
       "source": "TCMB"
     },
     {
@@ -26,7 +26,7 @@
       "unit": "TL",
       "buy": 65.8377,
       "sell": 66.1809,
-      "change_pct": 0.2,
+      "change_pct": 0.0,
       "source": "TCMB"
     }
   ],
@@ -36,8 +36,8 @@
       "name": "Ons Altın",
       "unit": "USD/Ons",
       "buy": null,
-      "sell": 3542.61,
-      "change_pct": -1.44,
+      "sell": 3566.56,
+      "change_pct": 0.68,
       "source": "Gold-API"
     },
     {
@@ -45,8 +45,8 @@
       "name": "Ons Gümüş",
       "unit": "USD/Ons",
       "buy": null,
-      "sell": 41.18,
-      "change_pct": -1.75,
+      "sell": 41.49,
+      "change_pct": 0.75,
       "source": "Gold-API"
     },
     {
@@ -54,8 +54,8 @@
       "name": "Gram Altın",
       "unit": "TL",
       "buy": null,
-      "sell": 5885.78,
-      "change_pct": -1.39,
+      "sell": 5925.57,
+      "change_pct": 0.68,
       "source": "Gold-API + TCMB"
     },
     {
@@ -63,8 +63,8 @@
       "name": "Gram Gümüş",
       "unit": "TL",
       "buy": null,
-      "sell": 68.42,
-      "change_pct": -1.7,
+      "sell": 68.93,
+      "change_pct": 0.75,
       "source": "Gold-API + TCMB"
     }
   ],
@@ -98,7 +98,7 @@
       "label": "Aktif İzlenen Kaynak",
       "value": "14 Kurum",
       "plain_note": "Resmî Gazete, GİB, SGK, TCMB ve ekonomi akışları",
-      "updated_at": "2026-12-29",
+      "updated_at": "2026-12-30",
       "source": "TR-UYUM"
     }
   ]

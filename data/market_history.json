@@ -268,5 +268,14 @@
     "xau_usd": 3542.61,
     "gram_gold_try": 5885.78,
     "gram_silver_try": 68.42
+  },
+  {
+    "date": "2026-12-30",
+    "usd_try": 51.6761,
+    "eur_try": 55.1496,
+    "gbp_try": 66.1809,
+    "xau_usd": 3566.56,
+    "gram_gold_try": 5925.57,
+    "gram_silver_try": 68.93
   }
 ]
