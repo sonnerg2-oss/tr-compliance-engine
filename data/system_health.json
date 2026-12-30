@@ -1,13 +1,11 @@
 {
-  "generated_at": "2026-12-30T05:57:32.737046265+00:00",
-  "status": "degraded",
+  "generated_at": "2026-12-30T19:23:13.728192791+00:00",
+  "status": "healthy",
   "total_sources": 14,
-  "healthy_sources": 13,
-  "failed_sources": 1,
-  "failed_source_ids": [
-    "ismmmo-mevzuat"
-  ],
-  "signals_detected": 8,
+  "healthy_sources": 14,
+  "failed_sources": 0,
+  "failed_source_ids": [],
+  "signals_detected": 9,
   "timeline_added": 0,
   "overrides_added": 0
 }
