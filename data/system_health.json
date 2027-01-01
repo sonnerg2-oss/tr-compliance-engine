@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T19:47:03.420550385+00:00",
+  "generated_at": "2027-01-01T06:25:59.344443038+00:00",
   "status": "degraded",
   "total_sources": 14,
   "healthy_sources": 13,
@@ -7,7 +7,7 @@
   "failed_source_ids": [
     "ticaret-bakanligi"
   ],
-  "signals_detected": 12,
+  "signals_detected": 11,
   "timeline_added": 0,
   "overrides_added": 0
 }
