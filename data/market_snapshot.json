@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T21:31:06.360409834+00:00",
+  "updated_at": "2027-01-02T05:48:05.407752523+00:00",
   "tcmb_date": "31.12.2026",
   "currencies": [
     {
@@ -37,7 +37,7 @@
       "unit": "USD/Ons",
       "buy": null,
       "sell": 3577.63,
-      "change_pct": 0.06,
+      "change_pct": 0.0,
       "source": "Gold-API"
     },
     {
@@ -46,7 +46,7 @@
       "unit": "USD/Ons",
       "buy": null,
       "sell": 42.26,
-      "change_pct": 0.05,
+      "change_pct": 0.01,
       "source": "Gold-API"
     },
     {
@@ -55,7 +55,7 @@
       "unit": "TL",
       "buy": null,
       "sell": 5945.82,
-      "change_pct": 0.06,
+      "change_pct": 0.0,
       "source": "Gold-API + TCMB"
     },
     {
@@ -64,7 +64,7 @@
       "unit": "TL",
       "buy": null,
       "sell": 70.23,
-      "change_pct": 0.04,
+      "change_pct": 0.0,
       "source": "Gold-API + TCMB"
     }
   ],
@@ -98,7 +98,7 @@
       "label": "Aktif İzlenen Kaynak",
       "value": "14 Kurum",
       "plain_note": "Resmî Gazete, GİB, SGK, TCMB ve ekonomi akışları",
-      "updated_at": "2027-01-01",
+      "updated_at": "2027-01-02",
       "source": "TR-UYUM"
     }
   ]
